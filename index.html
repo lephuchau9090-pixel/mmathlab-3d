@@ -2367,24 +2367,10 @@
       // Support postfix factorial like 5!
       expr = expr.replace(/(\d+)!/g, "_fact($1)");
       expr = expr.replace(/(\d)([a-z(])/g, "$1*$2").replace(/(\))(\d|[a-z(])/g, "$1*$2");
-      // Handle implicit multiplication between parameter `m` and variables `x, y, z` or `(` (e.g. mx^2 -> m*x^2, 2mx -> 2*m*x, xy -> x*y)!
-      expr = expr.replace(/\bm(?=[xyz(])/g, "m*").replace(/\b([xyz])(?=m\b)/g, "$1*").replace(/\b([xyz])(?=[xyz]\b)/g, "$1*").replace(/\b([xyz])\(/g, "$1*(");
-      expr = expr.replace(/\^/g, "**");
-      // Replace functions carefully (longest first)
-      const reps = [
-        [/\basin\s*\(/g, "_angOut(Math.asin("], [/\bacos\s*\(/g, "_angOut(Math.acos("], [/\batan\s*\(/g, "_angOut(Math.atan("],
-        [/\bsin\s*\(/g, "Math.sin(_angIn("], [/\bcos\s*\(/g, "Math.cos(_angIn("], [/\btan\s*\(/g, "Math.tan(_angIn("],
-        [/\bnroot\b/g, "_nroot"], [/\blogbase\b/g, "_logbase"],
-        [/\bcbrt\b/g, "Math.cbrt"], [/\bsqrt\b/g, "Math.sqrt"], [/\babs\b/g, "Math.abs"],
-        [/\bln\b/g, "Math.log"], [/\blog\b/g, "Math.log10"], [/\bexp\b/g, "Math.exp"],
-        [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"],
-        [/\bpi\b/g, "Math.PI"], [/\be\b/g, "Math.E"]
-      ];
-      // Close extra paren for _angIn / _angOut by wrapping helper functions instead!
-      expr = String(rawExpr || "").trim().toLowerCase();
-      expr = expr.replace(/(\d+)!/g, "_fact($1)");
-      expr = expr.replace(/(\d)([a-z(])/g, "$1*$2").replace(/(\))(\d|[a-z(])/g, "$1*$2");
-      // Handle implicit multiplication between parameter `m` and variables `x, y, z` or `(` (e.g. mx^2 -> m*x^2, 2mx -> 2*m*x, xy -> x*y)!
+      // Implicit multiplication: variable (x, y, z, m) or constant (pi) before function names like xln(cos(x)), xsin(x), 3xsqrt(x)
+      expr = expr.replace(/\b([xyzm]|pi)(?=(?:asin|acos|atan|sin|cos|tan|nroot|logbase|cbrt|sqrt|abs|ln|log|exp|fact|ncr|npr)\s*\()/g, "$1*");
+      // Implicit multiplication between parameter `m`, `pi`, and variables `x, y, z` or `(` (e.g. mx^2, 2mx, xy, pix, x(x+1))
+      expr = expr.replace(/\bpi(?=[xyzm(])/g, "pi*");
       expr = expr.replace(/\bm(?=[xyz(])/g, "m*").replace(/\b([xyz])(?=m\b)/g, "$1*").replace(/\b([xyz])(?=[xyz]\b)/g, "$1*").replace(/\b([xyz])\(/g, "$1*(");
       expr = expr.replace(/\^/g, "**");
       for (const [re, rep] of [
@@ -2392,7 +2378,7 @@
         [/\bsin\b/g, "_sin"], [/\bcos\b/g, "_cos"], [/\btan\b/g, "_tan"],
         [/\bnroot\b/g, "_nroot"], [/\blogbase\b/g, "_logbase"],
         [/\bcbrt\b/g, "Math.cbrt"], [/\bsqrt\b/g, "Math.sqrt"], [/\babs\b/g, "Math.abs"],
-        [/\bln\b/g, "Math.log"], [/\blog\b/g, "Math.log10"], [/\bexp\b/g, "Math.exp"],
+        [/\blog\b/g, "Math.log10"], [/\bln\b/g, "Math.log"], [/\bexp\b/g, "Math.exp"],
         [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"],
         [/\bpi\b/g, "Math.PI"], [/\be\b/g, "Math.E"]
       ]) expr = expr.replace(re, rep);
@@ -5063,64 +5049,158 @@
         { head:"Cộng tổng toàn bộ", body:`∑ = <strong class="math-display text-blue-700">${sHtml}</strong>` }
       ]);
     }
+    function _probeOneSidedLimit(ev, aVal, dir) {
+      // Multi-scale adaptive probing avoids IEEE-754 cancellation (e.g., 1 - 3x*ln(cos(x)) at x=1e-7)
+      const hs = [1e-2, 3e-3, 1e-3, 3e-4, 1e-4, 3e-5, 1e-5, 1e-6, 1e-7];
+      const pts = [];
+      for (const h of hs) {
+        const y = ev(aVal + dir * h);
+        if (Number.isFinite(y)) pts.push({ h, y });
+      }
+      if (!pts.length) return { kind: "none", val: NaN };
+
+      // Check divergence to +inf or -inf: magnitude grows monotonically and gets large
+      let growCount = 0;
+      for (let i = 1; i < pts.length; i++) {
+        if (Math.abs(pts[i].y) > Math.abs(pts[i - 1].y) * 1.8 && Math.sign(pts[i].y) === Math.sign(pts[i - 1].y)) {
+          growCount++;
+        }
+      }
+      const lastPt = pts[pts.length - 1];
+      if (growCount >= 3 && Math.abs(lastPt.y) > 1e3) {
+        return { kind: lastPt.y > 0 ? "posInf" : "negInf", val: lastPt.y > 0 ? Infinity : -Infinity };
+      }
+
+      // Check convergence: find the sharpest pair of consecutive scales that agree closely
+      let best = null;
+      let bestErr = Infinity;
+      for (let i = 1; i < pts.length; i++) {
+        const yPrev = pts[i - 1].y, yCur = pts[i].y;
+        const scale = Math.max(1, Math.abs(yCur));
+        const err = Math.abs(yCur - yPrev) / scale;
+        if (err < 1e-2 && err <= bestErr * 2.5) {
+          bestErr = Math.min(bestErr, err);
+          best = yCur;
+        }
+      }
+      if (best !== null && Math.abs(best) < 1e7) {
+        if (Math.abs(best) < 1e-9) best = 0;
+        return { kind: "finite", val: best };
+      }
+      if (Math.abs(lastPt.y) > 1e5) {
+        return { kind: lastPt.y > 0 ? "posInf" : "negInf", val: lastPt.y > 0 ? Infinity : -Infinity };
+      }
+      return { kind: "finite", val: Math.abs(lastPt.y) < 1e-9 ? 0 : lastPt.y };
+    }
+    function _splitTopLevelFraction(raw) {
+      let s = _vpamStripOuterParens(String(raw || "").trim());
+      let depth = 0, topAddSub = false, divIdx = -1;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (depth === 0) {
+          if (i > 0 && (ch === "+" || ch === "-") && !/[eE^*/(]/.test(s[i - 1])) topAddSub = true;
+          else if (ch === "/" && divIdx === -1) divIdx = i;
+        }
+      }
+      if (!topAddSub && divIdx > 0 && divIdx < s.length - 1) {
+        return [_vpamStripOuterParens(s.slice(0, divIdx)), _vpamStripOuterParens(s.slice(divIdx + 1))];
+      }
+      return null;
+    }
+    function _fmtSideLim(p) {
+      if (p.kind === "posInf") return "+∞";
+      if (p.kind === "negInf") return "−∞";
+      if (p.kind === "finite" && Number.isFinite(p.val)) return fmtNum(p.val);
+      return "Không xác định";
+    }
     function solveLimit() {
-      const raw=document.getElementById("lim-expr").value.trim(), lt=document.getElementById("lim-type").value, aVal=parseFloat(document.getElementById("lim-a").value)||0, fn=compileExpression(raw);
-      if (!fn) return;
-      const ev=x=>{try{const v=fn(x);return Number.isFinite(v)?v:NaN;}catch(_){return NaN;}};
+      const raw = document.getElementById("lim-expr").value.trim();
+      const lt = document.getElementById("lim-type").value;
+      const aRaw = (document.getElementById("lim-a").value || "0").trim();
+      const aEval = evalCompWithVars(aRaw, casioVars);
+      const aVal = Number.isFinite(aEval) ? aEval : (parseFloat(aRaw) || 0);
+      const fn = compileExpression(raw);
+      if (!fn) {
+        showSolverOutput("GIỚI HẠN", "", "Syntax ERROR", "Giới hạn hàm số", `<span class="text-rose-600">Biểu thức giới hạn chưa hợp lệ. Kiểm tra lại dấu ngoặc hoặc phép nhân.</span>`, []);
+        return;
+      }
+      const ev = x => { try { const v = fn(x); return Number.isFinite(v) ? v : NaN; } catch (_) { return NaN; } };
       const fHtml = renderMathHTML(raw);
-      let ans="", steps=[];
-      if (lt==="point") {
-        const direct = ev(aVal), r = ev(aVal+1e-7), l = ev(aVal-1e-7);
-        const limVal = (Number.isFinite(r)&&Number.isFinite(l)&&Math.abs(r-l)<1e-3&&Math.abs(r)<1e6) ? (r+l)/2 : NaN;
-        ans = Number.isFinite(limVal) ? fmtNum(limVal) : (Math.abs(r)>1e5?(r>0?"+∞":"−∞"):"Không tồn tại");
-        const slashIdx = raw.indexOf("/");
+      let ans = "", steps = [];
+      if (lt === "point") {
+        const direct = ev(aVal);
+        const rSide = _probeOneSidedLimit(ev, aVal, 1);
+        const lSide = _probeOneSidedLimit(ev, aVal, -1);
+        if (rSide.kind === "finite" && lSide.kind === "finite" && Math.abs(rSide.val - lSide.val) < Math.max(1e-3, 1e-2 * Math.abs(rSide.val))) {
+          const limVal = (rSide.val + lSide.val) / 2;
+          ans = fmtNum(Math.abs(limVal) < 1e-9 ? 0 : limVal);
+          lastAnsValue = limVal;
+        } else if (rSide.kind === "posInf" && lSide.kind === "posInf") {
+          ans = "+∞";
+        } else if (rSide.kind === "negInf" && lSide.kind === "negInf") {
+          ans = "−∞";
+        } else if (rSide.kind !== "none" && lSide.kind === "none") {
+          ans = `${_fmtSideLim(rSide)} (x→${fmtNum(aVal)}⁺)`;
+        } else if (lSide.kind !== "none" && rSide.kind === "none") {
+          ans = `${_fmtSideLim(lSide)} (x→${fmtNum(aVal)}⁻)`;
+        } else {
+          ans = "Không tồn tại";
+        }
+
+        const fracParts = _splitTopLevelFraction(raw);
         if (Number.isFinite(direct)) {
           steps = [
-            { head:"Nhận xét tính liên tục tại điểm xét", body:`Hàm số <span class="math-display">f(x) = ${fHtml}</span> xác định và liên tục tại <span class="math-display">x = ${fmtNum(aVal)}</span>.` },
-            { head:"Thay trực tiếp giá trị giới hạn", body:`<span class="math-display">L = f(${fmtNum(aVal)}) = <strong>${ans}</strong></span>` },
-            { head:"Kết luận trình bày tự luận", body:`Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> (${fHtml}) = ${ans}</span>.` }
+            { head: "Nhận xét tính liên tục tại điểm xét", body: `Hàm số <span class="math-display">f(x) = ${fHtml}</span> xác định và liên tục tại <span class="math-display">x = ${fmtNum(aVal)}</span>.` },
+            { head: "Thay trực tiếp giá trị giới hạn", body: `<span class="math-display">L = f(${fmtNum(aVal)}) = <strong>${ans}</strong></span>` },
+            { head: "Kết luận trình bày tự luận", body: `Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> (${fHtml}) = ${ans}</span>.` }
           ];
-        } else if (slashIdx > 0) {
-          const numRaw = raw.slice(0, slashIdx).trim(), denRaw = raw.slice(slashIdx + 1).trim();
+        } else if (fracParts) {
+          const [numRaw, denRaw] = fracParts;
           const numFn = compileExpression(numRaw), denFn = compileExpression(denRaw);
           const n0 = numFn ? numFn(aVal) : NaN, d0 = denFn ? denFn(aVal) : NaN;
           const is00 = Number.isFinite(n0) && Number.isFinite(d0) && Math.abs(n0) < 1e-6 && Math.abs(d0) < 1e-6;
-          if (is00 && numFn && denFn) {
-            const h = 1e-5, np = (numFn(aVal+h)-numFn(aVal-h))/(2*h), dp = (denFn(aVal+h)-denFn(aVal-h))/(2*h);
-            const hasVCB = Math.abs(aVal) < 1e-9 && /(sin|tan|ln|exp|e\^|cos)/i.test(raw);
-            const hasSqrt = /sqrt/i.test(raw);
-            const vcbHint = hasVCB ? ` (Gợi ý VCB tương đương khi x → 0: sin u ~ u, tan u ~ u, ln(1+u) ~ u, e<sup>u</sup>−1 ~ u, 1−cos u ~ u²/2)` : (hasSqrt ? ` (Nhân lượng liên hợp để khử căn thức)` : "");
+          const hasVCB = Math.abs(aVal) < 1e-9 && /(sin|tan|ln|exp|e\^|cos|cbrt|nroot|sqrt)/i.test(raw);
+          const vcbHint = hasVCB ? ` (Gợi ý VCB tương đương khi x → 0: sin u ~ u, ln(1+u) ~ u, 1−cos u ~ u²/2, (1+u)<sup>α</sup>−1 ~ αu)` : "";
+          if (is00 && rSide.kind === "finite" && lSide.kind === "finite" && ans !== "Không tồn tại" && numFn && denFn) {
+            const h = 1e-4, np = (numFn(aVal + h) - numFn(aVal - h)) / (2 * h), dp = (denFn(aVal + h) - denFn(aVal - h)) / (2 * h);
             const need2nd = Math.abs(np) < 1e-4 && Math.abs(dp) < 1e-4;
-            const np2 = (numFn(aVal+h)-2*numFn(aVal)+numFn(aVal-h))/(h*h), dp2 = (denFn(aVal+h)-2*denFn(aVal)+denFn(aVal-h))/(h*h);
+            const np2 = (numFn(aVal + h) - 2 * numFn(aVal) + numFn(aVal - h)) / (h * h), dp2 = (denFn(aVal + h) - 2 * denFn(aVal) + denFn(aVal - h)) / (h * h);
             steps = [
-              { head:`Xác định dạng vô định tại x = ${fmtNum(aVal)}`, body:`Thay <span class="math-display">x = ${fmtNum(aVal)}</span> vào tử và mẫu đều bằng 0 ⇒ dạng vô định <span class="math-display">${fracExprHTML("0","0")}</span>.${vcbHint}` },
-              { head: need2nd ? "Khử dạng vô định bằng Quy tắc L'Hôpital bậc 2" : "Khử dạng vô định (Nhân tử chung / VCB tương đương / L'Hôpital)", body: need2nd
+              { head: `Xác định dạng vô định tại x = ${fmtNum(aVal)}`, body: `Thay <span class="math-display">x = ${fmtNum(aVal)}</span> vào tử và mẫu đều bằng 0 ⇒ dạng vô định <span class="math-display">${fracExprHTML("0", "0")}</span>.${vcbHint}` },
+              { head: need2nd ? "Khử dạng vô định bằng VCB tương đương / L'Hôpital bậc cao" : "Khử dạng vô định (VCB tương đương / L'Hôpital)", body: need2nd && Math.abs(dp2) > 1e-5
                 ? `Lần 1 vẫn còn dạng 0/0 (P'(${fmtNum(aVal)}) = Q'(${fmtNum(aVal)}) = 0), lấy đạo hàm cấp 2:<br/><span class="math-display">L = ${fracExprHTML(`P''(${fmtNum(aVal)})`, `Q''(${fmtNum(aVal)})`)} = ${fracExprHTML(fmtNum(np2), fmtNum(dp2))} = <strong>${ans}</strong></span>`
-                : `Áp dụng quy tắc L'Hôpital (hoặc rút gọn nhân tử / VCB tương đương) tại <span class="math-display">x = ${fmtNum(aVal)}</span>:<br/><span class="math-display">L = ${fracExprHTML(`P'(${fmtNum(aVal)})`, `Q'(${fmtNum(aVal)})`)} = ${fracExprHTML(fmtNum(np), fmtNum(dp))} = <strong>${ans}</strong></span>` },
-              { head:"Kết luận", body:`Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>.` }
+                : `Áp dụng VCB tương đương hoặc quy tắc L'Hôpital tại <span class="math-display">x = ${fmtNum(aVal)}</span> thu được giới hạn <span class="math-display font-bold text-blue-700">L = ${ans}</span>.` },
+              { head: "Kết luận", body: `Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>.` }
             ];
           } else {
+            const rStr = _fmtSideLim(rSide), lStr = _fmtSideLim(lSide);
+            const reason = (rSide.kind !== lSide.kind)
+              ? `Vì giới hạn phải (<strong>${rStr}</strong>) khác giới hạn trái (<strong>${lStr}</strong>) nên giới hạn hai bên <strong>không tồn tại</strong>.`
+              : `Hai giới hạn trái và phải cùng tiến về <strong>${ans}</strong>.`;
             steps = [
-              { head:`Xét giới hạn trái và giới hạn phải tại x = ${fmtNum(aVal)}`, body:`<span class="math-display">lim<sub>x→${fmtNum(aVal)}⁺</sub> f(x) = ${Number.isFinite(r)?fmtNum(r):(r>0?"+∞":"−∞")}</span> &nbsp; ; &nbsp; <span class="math-display">lim<sub>x→${fmtNum(aVal)}⁻</sub> f(x) = ${Number.isFinite(l)?fmtNum(l):(l>0?"+∞":"−∞")}</span>` },
-              { head:"Kết luận", body:`Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>.` }
+              ...(is00 ? [{ head: `Nhận dạng vô định tại x = ${fmtNum(aVal)}`, body: `Thay x = ${fmtNum(aVal)} vào tử và mẫu đều bằng 0 ⇒ dạng vô định <span class="math-display">${fracExprHTML("0", "0")}</span>.${vcbHint}` }] : []),
+              { head: `Khảo sát giới hạn phải và giới hạn trái tại x = ${fmtNum(aVal)}`, body: `<span class="math-display">lim<sub>x→${fmtNum(aVal)}⁺</sub> f(x) = <strong>${rStr}</strong></span> &nbsp; ; &nbsp; <span class="math-display">lim<sub>x→${fmtNum(aVal)}⁻</sub> f(x) = <strong>${lStr}</strong></span>` },
+              { head: "Kết luận", body: `${reason}<br/><span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>` }
             ];
           }
         } else {
           steps = [
-            { head:`Xét giới hạn hai bên tại x = ${fmtNum(aVal)}`, body:`Hai giới hạn trái và phải cùng tiến về <strong class="math-display">${ans}</strong>.` },
-            { head:"Kết luận", body:`Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>.` }
+            { head: `Xét giới hạn hai bên tại x = ${fmtNum(aVal)}`, body: `<span class="math-display">lim<sub>x→${fmtNum(aVal)}⁺</sub> f(x) = <strong>${_fmtSideLim(rSide)}</strong></span> &nbsp; ; &nbsp; <span class="math-display">lim<sub>x→${fmtNum(aVal)}⁻</sub> f(x) = <strong>${_fmtSideLim(lSide)}</strong></span>` },
+            { head: "Kết luận", body: `Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${fmtNum(aVal)}</sub> ${fHtml} = ${ans}</span>.` }
           ];
         }
       } else {
-        const s=lt==="posInf"?1:-1, y1=ev(s*1e5), y2=ev(s*1e6), infSym = lt==="posInf"?"+∞":"−∞";
-        ans=(Number.isFinite(y2)&&Math.abs(y2-y1)<1e-3&&Math.abs(y2)<1e6)?fmtNum(y2):(y2>0?"+∞":"−∞");
-        steps=[
-          { head:`Nhận dạng giới hạn tại vô cực (x → ${infSym})`, body:`Xét bậc cao nhất của tử và mẫu trong biểu thức <span class="math-display">${fHtml}</span>.` },
-          { head:"Chia cả tử và mẫu cho lũy thừa bậc cao nhất của x", body:`Các số hạng dạng <span class="math-display">${fracExprHTML("c","x<sup>k</sup>")} → 0</span> khi <span class="math-display">x → ${infSym}</span>, thu được giá trị giới hạn <strong class="math-display">${ans}</strong>.` },
-          { head:"Kết luận", body:`Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${infSym}</sub> (${fHtml}) = ${ans}</span>.` }
+        const s = lt === "posInf" ? 1 : -1, y1 = ev(s * 1e5), y2 = ev(s * 1e6), infSym = lt === "posInf" ? "+∞" : "−∞";
+        ans = (Number.isFinite(y2) && Math.abs(y2 - y1) < 1e-3 && Math.abs(y2) < 1e6) ? fmtNum(y2) : (y2 > 0 ? "+∞" : "−∞");
+        steps = [
+          { head: `Nhận dạng giới hạn tại vô cực (x → ${infSym})`, body: `Xét bậc cao nhất của tử và mẫu trong biểu thức <span class="math-display">${fHtml}</span>.` },
+          { head: "Chia cả tử và mẫu cho lũy thừa bậc cao nhất của x", body: `Các số hạng dạng <span class="math-display">${fracExprHTML("c", "x<sup>k</sup>")} → 0</span> khi <span class="math-display">x → ${infSym}</span>, thu được giá trị giới hạn <strong class="math-display">${ans}</strong>.` },
+          { head: "Kết luận", body: `Vậy <span class="math-display font-bold text-blue-700">lim<sub>x→${infSym}</sub> (${fHtml}) = ${ans}</span>.` }
         ];
       }
-      showSolverOutput("GIỚI HẠN","",`= ${ans}`,"Giới hạn hàm số",`<div class="math-display text-2xl font-extrabold text-blue-700">= ${ans}</div>`,steps);
+      showSolverOutput("GIỚI HẠN", "", `= ${ans}`, "Giới hạn hàm số", `<div class="math-display text-2xl font-extrabold text-blue-700">= ${ans}</div>`, steps);
     }
     function solveSequence() {
       const u1=parseFloat(document.getElementById("seq-u1").value)||0, st=parseFloat(document.getElementById("seq-step").value)||0, n=Math.max(1,Math.min(1000,Math.round(parseFloat(document.getElementById("seq-n").value)||1)));
