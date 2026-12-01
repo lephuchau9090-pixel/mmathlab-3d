@@ -96,13 +96,19 @@
     .math-sum-sym { font-size: 1.45em; line-height: 0.95; }
     .math-sum-lim { font-size: 0.58em; font-family: 'JetBrains Mono', monospace; }
     .lcd-slot {
-      display: inline-flex; align-items: center; min-width: 14px; min-height: 18px;
-      padding: 0 3px; border-radius: 3px; border: 1px dashed rgba(17,24,39,0.28);
+      display: inline-flex; align-items: center; min-width: 12px; min-height: 20px;
+      padding: 0 2px; border-radius: 2px; border: none;
       cursor: pointer; transition: background 0.1s ease;
     }
-    .lcd-slot.active-slot {
-      background: rgba(17,24,39,0.12); border: 1.5px solid #111827;
+    .lcd-slot.lcd-slot-empty {
+      border: 1px solid rgba(17,24,39,0.45);
+      background: rgba(255,255,255,0.25);
     }
+    .lcd-slot.active-slot {
+      background: rgba(17,24,39,0.06);
+      border: none;
+    }
+
     @keyframes casioBlink { 0%, 49% { opacity: 1; } 50%, 100% { opacity: 0; } }
     .casio-caret {
       display: inline-block; width: 2px; height: 1.05em; background: #111827;
@@ -129,78 +135,316 @@
       box-shadow: 0 0 0 2px rgba(37,99,235,0.22);
     }
 
-    /* MathDA-inspired Authentic fx-580VN X Mobile Keypad Face */
+    /* Authentic White Handheld Scientific Calculator Shell + 5 Color Skins */
     .mathda-body {
-      background: #0d0f12;
-      border: 1px solid #262930;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+      --calc-shell-bg: linear-gradient(180deg, #f8f9fb 0%, #eff1f5 100%);
+      --calc-shell-border: #d8dde6;
+      --calc-text: #111827;
+      --calc-sub-gold: #8c6a1f;
+      --calc-sub-pink: #2563eb;
+      --calc-key-bg: linear-gradient(180deg, #ffffff 0%, #f1f3f7 100%);
+      --calc-key-border: #8b93a1;
+      --calc-key-shadow: 0 2px 0 #b8c0cc, 0 3px 5px rgba(15, 23, 42, 0.08);
+      --calc-key-text: #111827;
+      --calc-dark-bg: linear-gradient(180deg, #68707d 0%, #4b525e 100%);
+      --calc-dark-border: #3a404a;
+      --calc-dark-shadow: 0 2px 0 #30353e;
+      --calc-bezel-bg: #e7ebf0;
+      --calc-aux-bg: #eef1f6;
+      --calc-aux-border: #d4dae4;
+      --calc-inp-bg: #ffffff;
+      --calc-inp-text: #0f172a;
+      background: var(--calc-shell-bg);
+      border: 1.5px solid var(--calc-shell-border);
+      color: var(--calc-text);
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.13), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      border-radius: 26px;
+    }
+    .mathda-body[data-calc-skin="black"] {
+      --calc-shell-bg: linear-gradient(180deg, #1e222a 0%, #14171d 100%);
+      --calc-shell-border: #323844;
+      --calc-text: #f1f5f9;
+      --calc-sub-gold: #e5b75a;
+      --calc-sub-pink: #f4729e;
+      --calc-key-bg: linear-gradient(180deg, #2d323d 0%, #20242c 100%);
+      --calc-key-border: #434a59;
+      --calc-key-shadow: 0 2px 0 #090b0f;
+      --calc-key-text: #f8fafc;
+      --calc-dark-bg: linear-gradient(180deg, #3b71f7 0%, #1e4ed8 100%);
+      --calc-dark-border: #60a5fa;
+      --calc-dark-shadow: 0 2px 0 #102a72;
+      --calc-bezel-bg: #262b35;
+      --calc-aux-bg: #171a21;
+      --calc-aux-border: #2e3440;
+      --calc-inp-bg: #0f1117;
+      --calc-inp-text: #f8fafc;
+    }
+    .mathda-body[data-calc-skin="gray"] {
+      --calc-shell-bg: linear-gradient(180deg, #e5e8ee 0%, #d5dae3 100%);
+      --calc-shell-border: #bcc3d0;
+      --calc-bezel-bg: #cdd3de;
+      --calc-aux-bg: #d9dee7;
+    }
+    .mathda-body[data-calc-skin="blue"] {
+      --calc-shell-bg: linear-gradient(180deg, #e6f0fc 0%, #d4e4f9 100%);
+      --calc-shell-border: #b3cef2;
+      --calc-bezel-bg: #cadcf5;
+      --calc-aux-bg: #dce9fa;
+    }
+    .mathda-body[data-calc-skin="pink"] {
+      --calc-shell-bg: linear-gradient(180deg, #fcebf1 0%, #f8dce6 100%);
+      --calc-shell-border: #efbccc;
+      --calc-bezel-bg: #f3d0dc;
+      --calc-aux-bg: #fae2ea;
+    }
+    .mathda-lcd-bezel {
+      background: var(--calc-bezel-bg);
+      padding: 6px;
+      border-radius: 14px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.12);
     }
     .mathda-lcd {
-      background: linear-gradient(180deg, #dde4d9 0%, #d3dcd0 100%);
+      background: linear-gradient(180deg, #dfe6dc 0%, #d5ded2 100%);
       color: #111827;
-      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.14);
+      border: 1.5px solid #aeb8ab;
+      box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.12);
     }
     .mathda-key {
-      border-radius: 9px;
+      border-radius: 8px;
       font-weight: 700;
       display: flex;
       align-items: center;
       justify-content: center;
-      transition: transform 0.06s ease, filter 0.08s ease;
+      transition: transform 0.05s ease, box-shadow 0.05s ease;
       user-select: none;
       -webkit-tap-highlight-color: transparent;
       cursor: pointer;
     }
-    .mathda-key:active { transform: scale(0.95); filter: brightness(1.12); }
-    .mathda-key-sci {
-      height: 31px;
-      font-size: 12px;
-      background: linear-gradient(180deg, #2a2e36 0%, #1d2026 100%);
-      color: #f3f4f6;
-      border: 1px solid #343942;
-      box-shadow: 0 2px 0 #07080a;
+    .mathda-key:active { transform: translateY(1.5px); box-shadow: none !important; }
+    .mathda-key-oval {
+      height: 24px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: var(--calc-key-bg);
+      color: var(--calc-key-text);
+      border: 1.2px solid var(--calc-key-border);
+      box-shadow: var(--calc-key-shadow);
     }
-    .mathda-key-top {
+    .mathda-key-on {
+      height: 24px;
+      border-radius: 999px;
+      font-size: 10px;
+      background: var(--calc-dark-bg);
+      color: #ffffff;
+      border: 1.2px solid var(--calc-dark-border);
+      box-shadow: var(--calc-dark-shadow);
+    }
+    .mathda-key-sci {
       height: 29px;
-      font-size: 10.5px;
-      background: linear-gradient(180deg, #2a2e36 0%, #1d2026 100%);
-      color: #f3f4f6;
-      border: 1px solid #343942;
-      box-shadow: 0 2px 0 #07080a;
+      font-size: 11.5px;
+      background: var(--calc-key-bg);
+      color: var(--calc-key-text);
+      border: 1.2px solid var(--calc-key-border);
+      box-shadow: var(--calc-key-shadow);
     }
     .mathda-key-num {
-      height: 37px;
+      height: 36px;
       font-size: 16px;
-      background: linear-gradient(180deg, #ffffff 0%, #e7eaef 100%);
-      color: #0f172a;
-      border: 1px solid #cbd5e1;
-      box-shadow: 0 2px 0 #07080a;
+      font-weight: 800;
+      background: var(--calc-key-bg);
+      color: var(--calc-key-text);
+      border: 1.3px solid var(--calc-key-border);
+      box-shadow: var(--calc-key-shadow);
     }
-    .mathda-key-blue {
-      height: 37px;
+    .mathda-key-dark {
+      height: 36px;
       font-size: 13px;
-      background: linear-gradient(180deg, #3b71f7 0%, #1e4ed8 100%);
+      font-weight: 800;
+      background: var(--calc-dark-bg);
       color: #ffffff;
-      border: 1px solid #60a5fa;
-      box-shadow: 0 2px 0 #07080a;
+      border: 1.2px solid var(--calc-dark-border);
+      box-shadow: var(--calc-dark-shadow);
     }
-    .mathda-dpad {
-      background: radial-gradient(circle at 50% 35%, #323742 0%, #1b1e24 72%, #13151a 100%);
-      border: 1.5px solid #3f4552;
-      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.5), inset 0 1px 1px rgba(255, 255, 255, 0.1);
+    /* 4 Separate Petal D-Pad — responsive so ► never collides with ON on narrow phones */
+    .calc-dpad-cluster {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: 8px;
     }
+    .petal-dpad {
+      position: relative;
+      width: 104px;
+      height: 72px;
+      margin: 0 auto;
+      flex-shrink: 0;
+    }
+    @media (max-width: 400px) {
+      .calc-dpad-cluster { gap: 5px; }
+      .petal-dpad { width: 90px; height: 64px; }
+      .petal-up, .petal-down { width: 38px !important; height: 19px !important; }
+      .petal-left, .petal-right { width: 22px !important; height: 36px !important; }
+    }
+    .petal-btn {
+      position: absolute;
+      background: var(--calc-key-bg);
+      color: var(--calc-key-text);
+      border: 1.2px solid var(--calc-key-border);
+      box-shadow: var(--calc-key-shadow);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.05s ease;
+      font-size: 9px;
+    }
+    .petal-btn:active { transform: scale(0.94); box-shadow: none; }
+    .petal-up    { top: 0; left: 50%; transform: translateX(-50%); width: 42px; height: 20px; border-radius: 16px 16px 6px 6px; }
+    .petal-down  { bottom: 0; left: 50%; transform: translateX(-50%); width: 42px; height: 20px; border-radius: 6px 6px 16px 16px; }
+    .petal-left  { left: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 40px; border-radius: 20px 6px 6px 20px; }
+    .petal-right { right: 0; top: 50%; transform: translateY(-50%); width: 24px; height: 40px; border-radius: 6px 20px 20px 6px; }
+
+    /* Natural-V.P.A.M. 2D Interactive Slots */
+    .vpam-seq {
+      display: inline-flex;
+      align-items: center;
+      flex-wrap: nowrap;
+      min-width: 10px;
+      min-height: 1.15em;
+      padding: 0 1px;
+      border-radius: 3px;
+      vertical-align: middle;
+      cursor: text;
+    }
+    .vpam-seq.vpam-empty-box {
+      border: 1px dashed rgba(15, 23, 42, 0.55);
+      background: rgba(255, 255, 255, 0.35);
+      min-width: 14px;
+      justify-content: center;
+      padding: 0 2px;
+    }
+    .vpam-seq.vpam-active-seq {
+      background: rgba(17, 24, 39, 0.08);
+      outline: 1px dotted rgba(17, 24, 39, 0.45);
+    }
+    .vpam-nroot {
+      display: inline-flex;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 2px;
+    }
+    .vpam-nroot-idx {
+      font-size: 0.65em;
+      align-self: flex-start;
+      margin-top: -0.25em;
+      margin-right: -2px;
+      line-height: 1;
+      z-index: 1;
+    }
+    .vpam-rad-wrap {
+      display: inline-flex;
+      align-items: stretch;
+    }
+    .vpam-rad-sym {
+      font-size: 1.18em;
+      line-height: 1;
+      transform: scaleY(1.08);
+      margin-right: 0;
+    }
+    .vpam-rad-body {
+      border-top: 1.5px solid currentColor;
+      padding: 1px 3px 0 2px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .vpam-pow {
+      font-size: 0.7em;
+      vertical-align: super;
+      line-height: 1;
+      margin-left: 1px;
+      position: relative;
+      top: -0.45em;
+    }
+    .vpam-sub {
+      font-size: 0.68em;
+      vertical-align: sub;
+      line-height: 1;
+      position: relative;
+      bottom: -0.22em;
+    }
+    .vpam-abs {
+      display: inline-flex;
+      align-items: center;
+      border-left: 1.5px solid currentColor;
+      border-right: 1.5px solid currentColor;
+      padding: 0 2px;
+      margin: 0 1px;
+    }
+    .mathda-lcd.calc-powered-off {
+      background: #9aa39a !important;
+    }
+    .mathda-lcd.calc-powered-off > * {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    .petal-up:active    { transform: translateX(-50%) scale(0.95); }
+    .petal-down:active  { transform: translateX(-50%) scale(0.95); }
+    .petal-left:active  { transform: translateY(-50%) scale(0.95); }
+    .petal-right:active { transform: translateY(-50%) scale(0.95); }
     .mathda-sub {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 8.5px;
+      font-size: 8px;
       line-height: 1;
       padding: 0 2px 2px;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.02em;
     }
-    .mathda-gold { color: #e5b75a; }
-    .mathda-pink { color: #f4729e; }
+    .mathda-gold { color: var(--calc-sub-gold); }
+    .mathda-pink { color: var(--calc-sub-pink); }
+    .calc-aux-box {
+      background: var(--calc-aux-bg);
+      border: 1px solid var(--calc-aux-border);
+      color: var(--calc-text);
+    }
+    .calc-aux-box .casio-target,
+    .calc-aux-box select {
+      background: var(--calc-inp-bg) !important;
+      color: var(--calc-inp-text) !important;
+      border-color: var(--calc-aux-border) !important;
+    }
+    .lcd-menu-tile {
+      border: 1.2px solid #2b322b;
+      background: rgba(255, 255, 255, 0.35);
+      color: #111827;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 3px;
+      cursor: pointer;
+    }
+    .lcd-menu-tile.active-tile {
+      background: #111827;
+      color: #dfe6dc;
+    }
+    .lcd-menu-badge {
+      position: absolute;
+      right: 1px;
+      bottom: 0px;
+      font-size: 8px;
+      font-weight: 800;
+      line-height: 1;
+      padding: 1px 2px;
+      background: #111827;
+      color: #dfe6dc;
+      border-radius: 2px;
+    }
+    .lcd-menu-tile.active-tile .lcd-menu-badge {
+      background: #dfe6dc;
+      color: #111827;
+    }
   </style>
 </head>
 <body class="flex flex-col">
@@ -404,74 +648,113 @@
     <!-- MODULE 2: AUTHENTIC CASIO fx-580VN X KEYPAD + ALL 10 MODES          -->
     <!-- =================================================================== -->
     <section id="module-solver" class="module-view hidden grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
-      <!-- MathDA-Style Authentic Casio fx-580VN X Handheld Body (100% Full Features Preserved) -->
-      <div class="lg:col-span-5 mx-auto w-full max-w-[430px] lg:max-w-none mathda-body rounded-2xl p-2.5 space-y-2 text-slate-100">
-        <!-- High-Contrast Natural-V.P.A.M. LCD Screen with Integrated Bottom Action Bar (Like Image 2!) -->
-        <div class="relative mathda-lcd rounded-xl px-3 pt-2 pb-2 border border-neutral-700 min-h-[126px] flex flex-col justify-between select-none overflow-hidden">
-          <div class="flex items-center justify-between text-[9px] font-mono-math font-bold border-b border-neutral-900/10 pb-1">
-            <div class="flex items-center gap-1">
-              <span id="lcd-pill-s" class="casio-status-pill casio-status-off">S</span>
-              <span id="lcd-pill-a" class="casio-status-pill casio-status-off">A</span>
-              <span id="lcd-pill-ang" class="casio-status-pill casio-status-on">R</span>
-              <span class="casio-status-pill casio-status-on">Math</span>
-              <span id="lcd-pill-norm" class="casio-status-pill casio-status-on">Norm</span>
+      <!-- Authentic White Handheld MathLab 3D · fx-580VN X Body (5 Color Skins, Keylog, LCD Shot, 100% Real-World Keys + 1 Unified 5-Key Pro Row) -->
+      <div id="casio-shell-body" data-calc-skin="white" class="lg:col-span-5 mx-auto w-full max-w-[430px] lg:max-w-none mathda-body p-3 space-y-2 relative">
+        <!-- Top Branding Header + Circular 'i' Utility Button -->
+        <div class="flex items-start justify-between gap-2 px-0.5">
+          <div class="leading-tight">
+            <div class="text-[17px] font-black tracking-tight leading-none">MathLab 3D</div>
+            <div class="flex items-center gap-2 mt-0.5">
+              <span class="text-[13px] font-extrabold text-blue-600 leading-none">fx-580VN X</span>
+              <span class="text-[8.5px] font-bold italic opacity-70 tracking-wide">NATURAL-V.P.A.M.</span>
             </div>
-            <span id="lcd-mode-label" class="opacity-75 truncate ml-1">COMP</span>
           </div>
-
-          <div class="flex-1 flex flex-col justify-center py-1">
-            <div id="lcd-expr" class="math-display text-sm sm:text-base font-semibold overflow-x-auto"></div>
-            <div id="lcd-result" class="math-display justify-end text-lg sm:text-xl font-extrabold overflow-x-auto mt-0.5"></div>
-          </div>
-
-          <!-- Integrated Quick Action Strip inside bottom of LCD (like MathDA!) -->
-          <div class="flex items-center justify-end gap-1.5 pt-1 border-t border-neutral-900/10">
-            <button id="btn-solver-to-graph" type="button" class="px-2 py-0.5 rounded-md bg-white/75 hover:bg-white text-neutral-900 border border-neutral-900/20 text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1">
-              <span>📈</span><span>Đồ thị</span>
-            </button>
-            <button id="btn-solver-to-revolve" type="button" class="px-2 py-0.5 rounded-md bg-white/75 hover:bg-white text-neutral-900 border border-neutral-900/20 text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1">
-              <span>🌀</span><span>Xoay 3D</span>
-            </button>
-            <button id="btn-lcd-jump-steps" type="button" class="px-2.5 py-0.5 rounded-md bg-neutral-900 hover:bg-neutral-800 text-[#dce4d9] text-[10.5px] font-bold cursor-pointer inline-flex items-center gap-1">
-              <span>📖</span><span>Giải ▾</span>
+          <div class="flex items-center gap-2">
+            <span class="text-[9.5px] font-extrabold tracking-[0.2em] opacity-65 hidden sm:inline">CLASSWIZ</span>
+            <button id="btn-calc-info" type="button" title="Tiện ích: Đổi màu vỏ, Keylog, Chụp LCD" class="w-8 h-8 rounded-full bg-white hover:bg-blue-50 text-blue-600 border border-slate-300 shadow-sm font-serif italic font-extrabold text-base flex items-center justify-center cursor-pointer relative">
+              i
+              <span class="w-2 h-2 rounded-full bg-blue-600 absolute -top-0.5 -right-0.5"></span>
             </button>
           </div>
+        </div>
 
-          <!-- Authentic Casio fx-580VN X MENU Grid (shown when pressing MENU!) -->
-          <div id="casio-menu-grid" class="hidden absolute inset-0 z-20 bg-[#d5e3d1] p-1.5 flex flex-col justify-between">
-            <div class="flex items-center justify-between text-[9px] font-mono-math font-extrabold text-neutral-900 border-b border-neutral-900/20 pb-0.5">
-              <span>MENU CHỌN CHẾ ĐỘ (fx-580VN X)</span>
-              <button id="btn-close-casio-menu" type="button" class="px-1.5 rounded bg-neutral-900 text-[#d5e3d1] cursor-pointer">✕</button>
+        <!-- Popover Utility Panel (5 Shell Skins · Keylog · LCD Screenshot) -->
+        <div id="calc-info-popover" class="hidden absolute right-3 top-12 z-40 w-64 rounded-2xl bg-white text-slate-900 border border-slate-200 shadow-xl p-3 space-y-2.5 text-xs">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-1.5">
+            <span class="font-extrabold text-slate-800">Tiện ích máy tính</span>
+            <button id="btn-close-calc-info" type="button" class="text-slate-400 hover:text-slate-700 font-bold px-1 cursor-pointer">✕</button>
+          </div>
+          <div>
+            <div class="text-[10.5px] font-bold text-slate-500 mb-1">Màu vỏ máy tính (5 màu):</div>
+            <div class="grid grid-cols-5 gap-1">
+              <button type="button" data-skin="white" class="calc-skin-btn py-1 rounded-lg text-[10px] font-bold bg-slate-100 border-2 border-blue-600 text-slate-900 cursor-pointer">Trắng</button>
+              <button type="button" data-skin="black" class="calc-skin-btn py-1 rounded-lg text-[10px] font-bold bg-neutral-900 border border-neutral-700 text-white cursor-pointer">Đen</button>
+              <button type="button" data-skin="gray" class="calc-skin-btn py-1 rounded-lg text-[10px] font-bold bg-slate-300 border border-slate-400 text-slate-900 cursor-pointer">Xám</button>
+              <button type="button" data-skin="blue" class="calc-skin-btn py-1 rounded-lg text-[10px] font-bold bg-sky-100 border border-sky-300 text-sky-900 cursor-pointer">Xanh</button>
+              <button type="button" data-skin="pink" class="calc-skin-btn py-1 rounded-lg text-[10px] font-bold bg-pink-100 border border-pink-300 text-pink-900 cursor-pointer">Hồng</button>
             </div>
-            <div class="grid grid-cols-4 gap-1 flex-1 pt-1">
-              <button type="button" data-cmenu="calc" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>1: Tính</span><span class="text-[8px] opacity-70">COMP</span></button>
-              <button type="button" data-cmenu="quadratic" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>2: PT Bậc 2-4</span><span class="text-[8px] opacity-70">Nghiệm+CT</span></button>
-              <button type="button" data-cmenu="system2" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>3: Hệ 2-4 ẩn</span><span class="text-[8px] opacity-70">x,y,z,t</span></button>
-              <button type="button" data-cmenu="derivative" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>4: Đạo hàm</span><span class="text-[8px] opacity-70">d/dx</span></button>
-              <button type="button" data-cmenu="integral" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>5: Tích phân</span><span class="text-[8px] opacity-70">∫ / ∫ₐᵇ</span></button>
-              <button type="button" data-cmenu="limit" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>6: Giới hạn</span><span class="text-[8px] opacity-70">lim</span></button>
-              <button type="button" data-cmenu="sequence" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>7: Dãy số</span><span class="text-[8px] opacity-70">CSC/CSN</span></button>
-              <button type="button" data-cmenu="matrix" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>8: Ma trận</span><span class="text-[8px] opacity-70">A–D · 4×4</span></button>
-              <button type="button" data-cmenu="stats" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>9: Thống kê</span><span class="text-[8px] opacity-70">Flexio 799</span></button>
-              <button type="button" data-cmenu="complex" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>A: Số phức</span><span class="text-[8px] opacity-70">a + bi</span></button>
-              <button type="button" data-cmenu="sigma" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>B: Tổng ∑</span><span class="text-[8px] opacity-70">∑ f(x)</span></button>
-              <button type="button" data-cmenu="inequality" class="cmenu-tile rounded border border-neutral-800/40 bg-white/45 hover:bg-neutral-900 hover:text-[#d5e3d1] text-[9px] font-bold flex flex-col items-center justify-center leading-tight cursor-pointer"><span>C: BPT 2–4</span><span class="text-[8px] opacity-70">&gt; &lt; ≥ ≤</span></button>
+          </div>
+          <div class="space-y-1.5 pt-1 border-t border-slate-100">
+            <button id="btn-toggle-keylog" type="button" class="w-full py-1.5 px-2.5 rounded-xl bg-slate-100 hover:bg-blue-50 text-slate-800 font-semibold flex items-center justify-between cursor-pointer">
+              <span>⌨️ Keylog (Ghi phím bấm)</span>
+              <span id="keylog-toggle-badge" class="px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-slate-200 text-slate-600">TẮT</span>
+            </button>
+            <button id="btn-shot-lcd" type="button" class="w-full py-1.5 px-2.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold flex items-center justify-center gap-1.5 cursor-pointer">
+              <span>📷</span><span>Chụp màn hình LCD (PNG)</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Natural-V.P.A.M. LCD Screen inside Bezel -->
+        <div class="mathda-lcd-bezel">
+          <div class="relative mathda-lcd rounded-lg px-2.5 pt-1.5 pb-1.5 min-h-[126px] flex flex-col justify-between select-none overflow-hidden">
+            <div class="flex items-center justify-between text-[9px] font-mono-math font-bold border-b border-neutral-900/10 pb-0.5">
+              <div class="flex items-center gap-1">
+                <span id="lcd-pill-s" class="casio-status-pill casio-status-off">S</span>
+                <span id="lcd-pill-a" class="casio-status-pill casio-status-off">A</span>
+                <span id="lcd-pill-m" class="casio-status-pill casio-status-off">M</span>
+                <span id="lcd-pill-sto" class="casio-status-pill casio-status-off">STO</span>
+                <span id="lcd-pill-ang" class="casio-status-pill casio-status-on">R</span>
+                <span class="casio-status-pill casio-status-on">Math</span>
+                <span id="lcd-pill-norm" class="casio-status-pill casio-status-on">Norm</span>
+              </div>
+              <span id="lcd-mode-label" class="opacity-80 truncate ml-1">COMP</span>
+            </div>
+
+            <div class="flex-1 flex flex-col justify-center py-1">
+              <div id="lcd-expr" class="math-display text-[17px] sm:text-[18px] font-bold overflow-x-auto tracking-tight"></div>
+              <div id="lcd-result" class="math-display justify-end text-lg sm:text-xl font-extrabold overflow-x-auto mt-0.5"></div>
+            </div>
+
+            <!-- Integrated Bottom LCD Quick Action Strip -->
+            <div class="flex items-center justify-end gap-1 pt-1 border-t border-neutral-900/10">
+              <button id="btn-solver-to-graph" type="button" class="px-2 py-0.5 rounded bg-white/75 hover:bg-white text-neutral-900 border border-neutral-900/30 text-[10px] font-bold cursor-pointer inline-flex items-center gap-0.5">📈 Đồ thị</button>
+              <button id="btn-solver-to-revolve" type="button" class="px-2 py-0.5 rounded bg-white/75 hover:bg-white text-neutral-900 border border-neutral-900/30 text-[10px] font-bold cursor-pointer inline-flex items-center gap-0.5">🌀 Xoay 3D</button>
+              <button id="btn-lcd-jump-steps" type="button" class="px-2 py-0.5 rounded bg-neutral-900 hover:bg-neutral-800 text-[#dfe6dc] text-[10px] font-bold cursor-pointer inline-flex items-center gap-0.5">📖 Giải ▾</button>
+            </div>
+
+            <!-- Authentic Monochrome Pixel-Icon MENU Grid Inside LCD (4x2 with ▲▼ Pagination & D-pad Navigation) -->
+            <div id="casio-menu-grid" class="hidden absolute inset-0 z-20 bg-[#d8e1d5] p-1.5 flex flex-col justify-between text-neutral-900">
+              <div class="flex items-center justify-between text-[8.5px] font-mono-math font-extrabold pb-0.5">
+                <span id="lcd-menu-page-ind">MENU (Trang 1/2 · ▲▼)</span>
+                <button id="btn-close-casio-menu" type="button" class="px-1.5 rounded bg-neutral-900 text-[#d8e1d5] cursor-pointer">✕</button>
+              </div>
+              <div id="lcd-menu-tiles" class="grid grid-cols-4 gap-1 flex-1 py-0.5"></div>
+              <div id="lcd-menu-footer" class="font-mono-math font-extrabold text-[13px] leading-tight pt-0.5 border-t border-neutral-900/20 truncate">1: Tính (COMP)</div>
+            </div>
+
+            <!-- Interactive LCD Overlay for SET-UP / CONST / CONV / RESET / RCL -->
+            <div id="casio-lcd-popup" class="hidden absolute inset-0 z-30 bg-[#d8e1d5] p-1.5 flex flex-col justify-between text-neutral-900 font-mono-math">
+              <div class="flex items-center justify-between text-[9px] font-extrabold border-b border-neutral-900/20 pb-0.5">
+                <span id="casio-popup-title">SET-UP</span>
+                <button id="btn-close-casio-popup" type="button" class="px-1.5 rounded bg-neutral-900 text-[#d8e1d5] cursor-pointer">AC</button>
+              </div>
+              <div id="casio-popup-body" class="flex-1 overflow-y-auto py-1 grid grid-cols-2 gap-1 text-[10px]"></div>
             </div>
           </div>
         </div>
 
-        <!-- Compact Status Strip right under LCD (RAD | FRAC | NORM + Mode Select, single clean line!) -->
+        <!-- Compact Status & Mode Bar -->
         <div class="flex items-center justify-between gap-1.5 px-0.5">
           <div class="flex items-center gap-1 shrink-0">
-            <button id="btn-angle-unit" type="button" title="Đổi đơn vị góc Deg / Rad / Gra" class="px-1.5 py-0.5 rounded bg-neutral-800 hover:bg-neutral-700 text-[9.5px] font-mono-math font-bold text-neutral-200 border border-neutral-700 cursor-pointer">RAD</button>
-            <span id="lcd-precision-badge" class="px-1.5 py-0.5 rounded bg-neutral-800 text-[9.5px] font-mono-math font-bold text-neutral-300 border border-neutral-700">FRAC</span>
-            <span class="text-[9.5px] font-mono-math font-bold text-neutral-400 px-0.5">NORM</span>
+            <button id="btn-angle-unit" type="button" title="Đổi đơn vị góc Deg / Rad / Gra" class="px-1.5 py-0.5 rounded bg-slate-200/80 hover:bg-slate-300/80 text-[9.5px] font-mono-math font-bold text-slate-800 border border-slate-300 cursor-pointer">RAD</button>
+            <span id="lcd-precision-badge" class="px-1.5 py-0.5 rounded bg-slate-200/80 text-[9.5px] font-mono-math font-bold text-slate-700 border border-slate-300">FRAC</span>
           </div>
-          <select id="solver-mode-select" class="max-w-[60%] px-2 py-0.5 rounded-lg bg-neutral-900 border border-neutral-700 text-[11px] font-semibold text-sky-300 outline-none cursor-pointer truncate">
+          <select id="solver-mode-select" class="max-w-[66%] px-2 py-0.5 rounded-lg bg-white border border-slate-300 text-[11px] font-bold text-blue-700 outline-none cursor-pointer truncate">
             <option value="calc">1: Tính (COMP)</option>
             <option value="quadratic">2: PT Bậc 2 / 3 / 4</option>
             <option value="system2">3: Hệ PT 2 / 3 / 4 Ẩn</option>
-            <option value="derivative">4: Đạo hàm d/dx</option>
+            <option value="derivative">4: Đạo hàm cấp n (dⁿ/dxⁿ)</option>
             <option value="integral">5: ∫ Nguyên hàm & Tích phân</option>
             <option value="limit">6: Giới hạn (lim)</option>
             <option value="sequence">7: Dãy số (CSC/CSN)</option>
@@ -483,9 +766,22 @@
           </select>
         </div>
 
-        <!-- Hidden / Backing Expression Inputs (inputmode="none" readonly -> NEVER pops up phone keyboard!) -->
+        <!-- Collapsible Keylog Tape (hidden by default; toggle in 'i' menu) -->
+        <div id="casio-keylog-bar" class="hidden rounded-xl bg-white/90 border border-slate-300 p-1.5 space-y-1 text-slate-800">
+          <div class="flex items-center justify-between text-[10px]">
+            <span class="font-bold text-blue-700">⌨️ Keylog phím đã bấm</span>
+            <div class="flex items-center gap-1">
+              <button id="btn-keylog-copy" type="button" class="px-1.5 py-0.5 rounded bg-blue-50 hover:bg-blue-100 text-blue-700 font-semibold cursor-pointer">Sao chép</button>
+              <button id="btn-keylog-clear" type="button" class="px-1.5 py-0.5 rounded bg-slate-100 hover:bg-rose-50 text-slate-600 hover:text-rose-600 font-semibold cursor-pointer">Xóa</button>
+            </div>
+          </div>
+          <div id="casio-keylog-tape" class="flex flex-wrap gap-1 max-h-14 overflow-y-auto text-[10px] font-mono-math"></div>
+        </div>
+
+        <!-- Hidden / Backing Expression Inputs -->
         <div id="solver-hidden-inputs" class="sr-only" aria-hidden="true">
           <input id="calc-expr" type="text" inputmode="none" readonly value="" class="casio-target" />
+          <input id="deriv-n" type="text" inputmode="none" readonly value="1" class="casio-target" />
           <input id="deriv-expr" type="text" inputmode="none" readonly value="x^3 - 3*x^2 + 2" class="casio-target" />
           <input id="deriv-x0" type="text" inputmode="none" readonly value="2" class="casio-target" />
           <input id="int-expr" type="text" inputmode="none" readonly value="sqrt(x)" class="casio-target" />
@@ -498,201 +794,195 @@
           <input id="sig-b" type="text" inputmode="none" readonly value="10" class="casio-target" />
         </div>
 
-        <!-- Compact Mode Controls (Only shown for multi-field modes; ALL inputs use inputmode="none" readonly!) -->
-        <div id="solver-aux-bar" class="bg-neutral-900/90 border border-neutral-800 rounded-xl p-1.5 empty:hidden">
+        <!-- Compact Mode Controls -->
+        <div id="solver-aux-bar" class="calc-aux-box rounded-xl p-1.5 empty:hidden">
           <div id="solver-input-calc" class="solver-input-panel hidden"></div>
-          <div id="solver-input-derivative" class="solver-input-panel hidden flex items-center justify-between gap-1 text-[10px] text-neutral-300 px-1">
-            <span>Chạm trực tiếp vào ô trên màn hình LCD để nhập f(x) hoặc x₀</span>
+          <div id="solver-input-derivative" class="solver-input-panel hidden space-y-1">
+            <div class="flex items-center justify-between gap-1 text-[10px]">
+              <span class="font-bold opacity-80 shrink-0">Cấp n bất kỳ:</span>
+              <div class="grid grid-cols-6 gap-1 flex-1">
+                <button type="button" data-dord="1" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-bold bg-blue-600 text-white cursor-pointer">1</button>
+                <button type="button" data-dord="2" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">2</button>
+                <button type="button" data-dord="3" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">3</button>
+                <button type="button" data-dord="5" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">5</button>
+                <button type="button" data-dord="10" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">10</button>
+                <button type="button" data-dord="50" class="deriv-ord-btn py-0.5 rounded text-[10.5px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">50</button>
+              </div>
+            </div>
+            <div class="text-[9.5px] opacity-75 text-center">Chạm số <strong>n</strong> trên LCD để gõ cấp bất kỳ · Để trống <strong>x₀</strong> để xuất công thức tổng quát f⁽ⁿ⁾(x)</div>
           </div>
           <div id="solver-input-integral" class="solver-input-panel hidden space-y-1">
             <div class="grid grid-cols-2 gap-1">
-              <button data-intkind="def" type="button" class="int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">∫ₐᵇ Tích phân xác định</button>
-              <button data-intkind="indef" type="button" class="int-kind-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">∫ Nguyên hàm (+C)</button>
+              <button data-intkind="def" type="button" class="int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">∫ₐᵇ Xác định / Suy rộng (±∞)</button>
+              <button data-intkind="indef" type="button" class="int-kind-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">∫ Nguyên hàm (+C)</button>
             </div>
-            <div class="text-[10px] text-neutral-400 text-center">Chạm ô cận dưới, cận trên hoặc hàm trên LCD rồi bấm phím trực tiếp</div>
           </div>
-          <div id="solver-input-sigma" class="solver-input-panel hidden text-[10px] text-neutral-300 text-center py-0.5">
-            Chạm ô x=, cận trên, hoặc biểu thức trên màn hình LCD rồi bấm phím trực tiếp
+          <div id="solver-input-sigma" class="solver-input-panel hidden text-[10px] opacity-80 text-center py-0.5">
+            Chạm ô cận hoặc biểu thức trên LCD rồi bấm phím trực tiếp
           </div>
           <div id="solver-input-limit" class="solver-input-panel hidden flex items-center justify-between gap-1.5">
-            <span class="text-[10px] text-neutral-400 shrink-0">Chiều giới hạn:</span>
-            <select id="lim-type" class="flex-1 px-2 py-1 rounded bg-neutral-950 border border-neutral-700 text-xs text-white"><option value="point">x → a (chạm a trên LCD)</option><option value="posInf">x → +∞</option><option value="negInf">x → −∞</option></select>
+            <span class="text-[10px] opacity-80 shrink-0 font-semibold">Chiều giới hạn:</span>
+            <select id="lim-type" class="flex-1 px-2 py-1 rounded border text-xs"><option value="point">x → a (chạm a trên LCD)</option><option value="posInf">x → +∞</option><option value="negInf">x → −∞</option></select>
           </div>
           <div id="solver-input-quadratic" class="solver-input-panel hidden space-y-1.5">
             <div class="grid grid-cols-3 gap-1">
               <button data-pdeg="2" type="button" class="poly-deg-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">Bậc 2</button>
-              <button data-pdeg="3" type="button" class="poly-deg-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Bậc 3</button>
-              <button data-pdeg="4" type="button" class="poly-deg-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Bậc 4</button>
+              <button data-pdeg="3" type="button" class="poly-deg-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Bậc 3</button>
+              <button data-pdeg="4" type="button" class="poly-deg-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Bậc 4</button>
             </div>
             <div id="poly-coef-grid" class="grid grid-cols-3 gap-1"></div>
-            <div class="text-[9.5px] text-neutral-400 text-center">Bấm phím <strong>=</strong> liên tiếp để nhảy qua từng Nghiệm & Cực đại / Cực tiểu</div>
           </div>
           <div id="solver-input-inequality" class="solver-input-panel hidden space-y-1.5">
             <div class="grid grid-cols-3 gap-1">
               <button data-ideg="2" type="button" class="ineq-deg-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">BPT Bậc 2</button>
-              <button data-ideg="3" type="button" class="ineq-deg-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">BPT Bậc 3</button>
-              <button data-ideg="4" type="button" class="ineq-deg-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">BPT Bậc 4</button>
+              <button data-ideg="3" type="button" class="ineq-deg-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">BPT Bậc 3</button>
+              <button data-ideg="4" type="button" class="ineq-deg-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">BPT Bậc 4</button>
             </div>
             <div class="grid grid-cols-4 gap-1">
               <button data-iop="gt" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-bold bg-emerald-600 text-white cursor-pointer">&gt; 0</button>
-              <button data-iop="lt" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">&lt; 0</button>
-              <button data-iop="ge" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">≥ 0</button>
-              <button data-iop="le" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">≤ 0</button>
+              <button data-iop="lt" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">&lt; 0</button>
+              <button data-iop="ge" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">≥ 0</button>
+              <button data-iop="le" type="button" class="ineq-op-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">≤ 0</button>
             </div>
             <div id="ineq-coef-grid" class="grid grid-cols-3 gap-1"></div>
           </div>
           <div id="solver-input-system2" class="solver-input-panel hidden space-y-1.5">
             <div class="grid grid-cols-3 gap-1">
               <button data-sdim="2" type="button" class="sys-dim-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">2 ẩn (x, y)</button>
-              <button data-sdim="3" type="button" class="sys-dim-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">3 ẩn (x,y,z)</button>
-              <button data-sdim="4" type="button" class="sys-dim-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">4 ẩn (x..t)</button>
+              <button data-sdim="3" type="button" class="sys-dim-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">3 ẩn (x,y,z)</button>
+              <button data-sdim="4" type="button" class="sys-dim-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">4 ẩn (x..t)</button>
             </div>
             <div id="sys-eq-grid" class="space-y-1 max-h-[125px] overflow-y-auto"></div>
           </div>
           <div id="solver-input-sequence" class="solver-input-panel hidden space-y-1.5">
             <div class="grid grid-cols-2 gap-1">
               <button data-seq="csc" type="button" class="seq-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">CSC</button>
-              <button data-seq="csn" type="button" class="seq-kind-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">CSN</button>
+              <button data-seq="csn" type="button" class="seq-kind-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">CSN</button>
             </div>
             <div class="grid grid-cols-3 gap-1.5">
-              <input id="seq-u1" type="text" inputmode="none" readonly value="3" placeholder="u₁" class="casio-target px-2 py-1 rounded bg-neutral-950 border border-neutral-700 font-mono-math text-white text-center cursor-pointer" />
-              <input id="seq-step" type="text" inputmode="none" readonly value="4" placeholder="d / q" class="casio-target px-2 py-1 rounded bg-neutral-950 border border-neutral-700 font-mono-math text-white text-center cursor-pointer" />
-              <input id="seq-n" type="text" inputmode="none" readonly value="10" placeholder="n" class="casio-target px-2 py-1 rounded bg-neutral-950 border border-neutral-700 font-mono-math text-white text-center cursor-pointer" />
+              <input id="seq-u1" type="text" inputmode="none" readonly value="3" placeholder="u₁" class="casio-target px-2 py-1 rounded border font-mono-math text-center cursor-pointer" />
+              <input id="seq-step" type="text" inputmode="none" readonly value="4" placeholder="d / q" class="casio-target px-2 py-1 rounded border font-mono-math text-center cursor-pointer" />
+              <input id="seq-n" type="text" inputmode="none" readonly value="10" placeholder="n" class="casio-target px-2 py-1 rounded border font-mono-math text-center cursor-pointer" />
             </div>
           </div>
           <div id="solver-input-matrix" class="solver-input-panel hidden space-y-1.5">
             <div class="flex flex-wrap items-center justify-between gap-1">
               <div class="flex gap-1">
                 <button data-msize="2" type="button" class="mat-size-btn px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-600 text-white cursor-pointer">2×2</button>
-                <button data-msize="3" type="button" class="mat-size-btn px-2 py-0.5 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">3×3</button>
-                <button data-msize="4" type="button" class="mat-size-btn px-2 py-0.5 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">4×4</button>
+                <button data-msize="3" type="button" class="mat-size-btn px-2 py-0.5 rounded text-[10px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">3×3</button>
+                <button data-msize="4" type="button" class="mat-size-btn px-2 py-0.5 rounded text-[10px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">4×4</button>
               </div>
               <div class="flex items-center gap-1">
-                <select id="mat-left" class="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-700 text-[11px] text-sky-300 font-bold"><option value="A">MatA</option><option value="B">MatB</option><option value="C">MatC</option><option value="D">MatD</option></select>
-                <select id="mat-op" class="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-700 text-[11px] text-white"><option value="mul">×</option><option value="add">+</option><option value="sub">−</option><option value="det">det & ⁻¹</option><option value="trans">ᵀ</option></select>
-                <select id="mat-right" class="px-1.5 py-0.5 rounded bg-neutral-950 border border-neutral-700 text-[11px] text-amber-300 font-bold"><option value="A">MatA</option><option value="B" selected>MatB</option><option value="C">MatC</option><option value="D">MatD</option></select>
+                <select id="mat-left" class="px-1.5 py-0.5 rounded border text-[11px] font-bold"><option value="A">MatA</option><option value="B">MatB</option><option value="C">MatC</option><option value="D">MatD</option></select>
+                <select id="mat-op" class="px-1.5 py-0.5 rounded border text-[11px]"><option value="mul">×</option><option value="add">+</option><option value="sub">−</option><option value="det">det & ⁻¹</option><option value="trans">ᵀ</option></select>
+                <select id="mat-right" class="px-1.5 py-0.5 rounded border text-[11px] font-bold"><option value="A">MatA</option><option value="B" selected>MatB</option><option value="C">MatC</option><option value="D">MatD</option></select>
               </div>
             </div>
             <div class="grid grid-cols-4 gap-1">
               <button data-medit="A" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-bold bg-sky-600 text-white cursor-pointer">Sửa MatA</button>
-              <button data-medit="B" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Sửa MatB</button>
-              <button data-medit="C" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Sửa MatC</button>
-              <button data-medit="D" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Sửa MatD</button>
+              <button data-medit="B" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Sửa MatB</button>
+              <button data-medit="C" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Sửa MatC</button>
+              <button data-medit="D" type="button" class="mat-edit-tab py-0.5 rounded text-[10px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Sửa MatD</button>
             </div>
             <div id="mat-active-grid" class="grid grid-cols-2 gap-1"></div>
           </div>
           <div id="solver-input-stats" class="solver-input-panel hidden space-y-1.5">
-            <div class="grid grid-cols-2 gap-1"><button data-statmode="freq" type="button" class="stat-mode-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">Bảng 1: X | FREQ</button><button data-statmode="grouped" type="button" class="stat-mode-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer">Bảng 2: Ghép nhóm</button></div>
-            <div id="stat-table-freq" class="space-y-1"><div id="stat-freq-rows" class="space-y-1 max-h-[95px] overflow-y-auto"></div><button id="btn-add-freq-row" type="button" class="w-full py-1 rounded text-[11px] bg-neutral-800 text-sky-300 cursor-pointer">+ Thêm dòng</button></div>
-            <div id="stat-table-grouped" class="hidden space-y-1"><div id="stat-group-rows" class="space-y-1 max-h-[95px] overflow-y-auto"></div><button id="btn-add-group-row" type="button" class="w-full py-1 rounded text-[11px] bg-neutral-800 text-sky-300 cursor-pointer">+ Thêm nhóm [a;b)</button></div>
+            <div class="grid grid-cols-2 gap-1"><button data-statmode="freq" type="button" class="stat-mode-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer">Bảng 1: X | FREQ</button><button data-statmode="grouped" type="button" class="stat-mode-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer">Bảng 2: Ghép nhóm</button></div>
+            <div id="stat-table-freq" class="space-y-1"><div id="stat-freq-rows" class="space-y-1 max-h-[95px] overflow-y-auto"></div><button id="btn-add-freq-row" type="button" class="w-full py-1 rounded text-[11px] bg-blue-50 text-blue-700 font-semibold cursor-pointer">+ Thêm dòng</button></div>
+            <div id="stat-table-grouped" class="hidden space-y-1"><div id="stat-group-rows" class="space-y-1 max-h-[95px] overflow-y-auto"></div><button id="btn-add-group-row" type="button" class="w-full py-1 rounded text-[11px] bg-blue-50 text-blue-700 font-semibold cursor-pointer">+ Thêm nhóm [a;b)</button></div>
           </div>
           <div id="solver-input-complex" class="solver-input-panel hidden grid grid-cols-2 gap-1.5 text-xs">
-            <div class="flex items-center gap-1"><input id="z1-r" type="text" inputmode="none" readonly value="3" class="casio-target w-full px-1 py-1 rounded bg-neutral-950 border border-neutral-700 text-white text-center cursor-pointer" /><span>+</span><input id="z1-i" type="text" inputmode="none" readonly value="4" class="casio-target w-full px-1 py-1 rounded bg-neutral-950 border border-neutral-700 text-white text-center cursor-pointer" /><span>i</span></div>
-            <div class="flex items-center gap-1"><input id="z2-r" type="text" inputmode="none" readonly value="1" class="casio-target w-full px-1 py-1 rounded bg-neutral-950 border border-neutral-700 text-white text-center cursor-pointer" /><span>+</span><input id="z2-i" type="text" inputmode="none" readonly value="-2" class="casio-target w-full px-1 py-1 rounded bg-neutral-950 border border-neutral-700 text-white text-center cursor-pointer" /><span>i</span></div>
+            <div class="flex items-center gap-1"><input id="z1-r" type="text" inputmode="none" readonly value="3" class="casio-target w-full px-1 py-1 rounded border text-center cursor-pointer" /><span>+</span><input id="z1-i" type="text" inputmode="none" readonly value="4" class="casio-target w-full px-1 py-1 rounded border text-center cursor-pointer" /><span>i</span></div>
+            <div class="flex items-center gap-1"><input id="z2-r" type="text" inputmode="none" readonly value="1" class="casio-target w-full px-1 py-1 rounded border text-center cursor-pointer" /><span>+</span><input id="z2-i" type="text" inputmode="none" readonly value="-2" class="casio-target w-full px-1 py-1 rounded border text-center cursor-pointer" /><span>i</span></div>
           </div>
         </div>
 
-        <!-- AUTHENTIC MathDA / fx-580VN X UPPER CLUSTER -->
-        <div class="grid grid-cols-5 gap-1.5 items-center pt-0.5">
+        <!-- UPPER CONTROL CLUSTER: SHIFT/ALPHA · 4-PETAL WHITE D-PAD · ON/MENU -->
+        <div class="calc-dpad-cluster pt-0.5">
           <div class="space-y-1.5">
-            <button type="button" data-ckey="SHIFT" class="ckey mathda-key mathda-key-top mathda-gold">SHIFT</button>
-            <div>
-              <div class="mathda-sub"><span class="mathda-gold">STAT</span></div>
-              <button type="button" data-ckey="MODE_STAT" class="ckey mathda-key mathda-key-top w-full">OPTN</button>
-            </div>
+            <div><div class="mathda-sub justify-center"><span class="mathda-gold">SHIFT</span></div><button type="button" data-ckey="SHIFT" class="ckey mathda-key mathda-key-oval w-full"></button></div>
+            <div><div class="mathda-sub justify-center"><span class="mathda-pink">ALPHA</span></div><button type="button" data-ckey="ALPHA" class="ckey mathda-key mathda-key-oval w-full"></button></div>
+          </div>
+          <div class="petal-dpad">
+            <button type="button" data-ckey="DPAD_UP" class="ckey petal-btn petal-up" title="Lên / Lịch sử">▲</button>
+            <button type="button" data-ckey="DPAD_LEFT" class="ckey petal-btn petal-left" title="Dịch con trỏ trái">◄</button>
+            <button type="button" data-ckey="DPAD_RIGHT" class="ckey petal-btn petal-right" title="Dịch con trỏ phải">►</button>
+            <button type="button" data-ckey="DPAD_DOWN" class="ckey petal-btn petal-down" title="Xuống / Chuyển ô">▼</button>
           </div>
           <div class="space-y-1.5">
-            <button type="button" data-ckey="ALPHA" class="ckey mathda-key mathda-key-top mathda-pink">ALPHA</button>
-            <div>
-              <div class="mathda-sub"><span class="mathda-gold">SOLVE</span><span class="mathda-pink">=</span></div>
-              <button type="button" data-ckey="SOLVE" class="ckey mathda-key mathda-key-top w-full">CALC</button>
-            </div>
-          </div>
-          <!-- Sleek Oval D-Pad -->
-          <div class="mathda-dpad rounded-full h-[74px] flex flex-col items-center justify-between py-1.5 px-2">
-            <button type="button" data-ckey="DPAD_UP" class="ckey text-[9px] text-neutral-300 hover:text-white cursor-pointer">▲</button>
-            <div class="w-full flex items-center justify-between">
-              <button type="button" data-ckey="DPAD_LEFT" class="ckey text-[10px] text-neutral-300 hover:text-white cursor-pointer">◄</button>
-              <span class="w-4 h-2.5 rounded-full bg-neutral-950/80 border border-neutral-700"></span>
-              <button type="button" data-ckey="DPAD_RIGHT" class="ckey text-[10px] text-neutral-300 hover:text-white cursor-pointer">►</button>
-            </div>
-            <button type="button" data-ckey="DPAD_DOWN" class="ckey text-[9px] text-neutral-300 hover:text-white cursor-pointer">▼</button>
-          </div>
-          <div class="space-y-1.5">
-            <button type="button" data-ckey="MODE_NEXT" class="ckey mathda-key mathda-key-top">MENU</button>
-            <div>
-              <div class="mathda-sub"><span class="mathda-gold">d/dx</span><span class="mathda-pink">∫f(x)</span></div>
-              <button type="button" data-ckey="MODE_INT_DEF" class="ckey mathda-key mathda-key-top w-full text-xs" title="Tích phân xác định">∫<sub>□</sub><sup>□</sup></button>
-            </div>
-          </div>
-          <div class="space-y-1.5">
-            <button type="button" data-ckey="MODE_DERIV" class="ckey mathda-key mathda-key-top mathda-gold" title="Đạo hàm d/dx"><span class="key-frac"><span>d</span><span>dx</span></span></button>
-            <div>
-              <div class="mathda-sub"><span class="mathda-gold">∑</span><span class="mathda-pink">lim</span></div>
-              <button type="button" data-ckey="x" class="ckey mathda-key mathda-key-top w-full italic text-sm">x</button>
-            </div>
+            <div><div class="mathda-sub justify-center"><span>&nbsp;</span></div><button type="button" data-ckey="POWER_ON" class="ckey mathda-key mathda-key-on w-full">ON</button></div>
+            <div><div class="mathda-sub justify-center"><span class="mathda-gold">SET-UP</span></div><button type="button" data-ckey="MODE_NEXT" class="ckey mathda-key mathda-key-oval w-full font-extrabold">MENU</button></div>
           </div>
         </div>
 
-        <!-- COMPACT DIRECT SHORTCUT STRIP (y, z, =, ∫f(x), lim, ∑ — preserves 100% 1-tap functions!) -->
+        <!-- SCIENTIFIC ROWS (100% Real-World Handheld Keys Preserved — 6 Columns) -->
         <div class="grid grid-cols-6 gap-1">
-          <button type="button" data-ckey="y" class="ckey mathda-key mathda-key-sci italic text-sky-300">y</button>
-          <button type="button" data-ckey="z" class="ckey mathda-key mathda-key-sci italic text-sky-300">z</button>
-          <button type="button" data-ckey="=" class="ckey mathda-key mathda-key-sci mathda-gold">=</button>
-          <button type="button" data-ckey="MODE_INT_INDEF" class="ckey mathda-key mathda-key-sci text-[11px]" title="Nguyên hàm +C">∫f(x)</button>
-          <button type="button" data-ckey="MODE_LIMIT" class="ckey mathda-key mathda-key-sci text-[11px] mathda-pink" title="Giới hạn lim">lim</button>
-          <button type="button" data-ckey="MODE_SIGMA" class="ckey mathda-key mathda-key-sci text-[11px] text-sky-200" title="Tổng Sigma ∑">∑<sub>□</sub><sup>□</sup></button>
+          <!-- Row S1: CALC, ∫□, (gap under D-pad), x, OPTN -->
+          <div><div class="mathda-sub"><span class="mathda-gold">SOLVE</span><span class="mathda-pink">=</span></div><button type="button" data-ckey="CALC" class="ckey mathda-key mathda-key-sci w-full text-[10px]" title="CALC gán giá trị biến (SHIFT: SOLVE, ALPHA: =)">CALC</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">d/dx</span><span class="mathda-pink">:</span></div><button type="button" data-ckey="MODE_INT_DEF" class="ckey mathda-key mathda-key-sci w-full text-[11px]" title="Tích phân xác định / suy rộng">∫<sub>□</sub><sup>□</sup></button></div>
+          <div class="col-span-2 flex items-end justify-center pb-1"><span class="text-[8.5px] font-bold tracking-wider text-blue-600/80">SCIENTIFIC CALCULATOR</span></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">x!</span><span class="mathda-pink">x⁻¹</span></div><button type="button" data-ckey="x" class="ckey mathda-key mathda-key-sci w-full italic font-serif text-sm">x</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">∑</span><span class="mathda-pink">STAT</span></div><button type="button" data-ckey="MODE_STAT" class="ckey mathda-key mathda-key-sci w-full text-[10px]">OPTN</button></div>
+
+          <!-- Row S2: Fraction, √□, x², x^□ (SHIFT: ⁿ√□), log, ln -->
+          <div><div class="mathda-sub"><span class="mathda-gold">□/□</span></div><button type="button" data-ckey="FRAC_TPL" class="ckey mathda-key mathda-key-sci w-full" title="Phân số 2 ô (SHIFT: Hỗn số)"><span class="key-frac"><span>□</span><span>□</span></span></button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">∛□</span></div><button type="button" data-ckey="sqrt(" class="ckey mathda-key mathda-key-sci w-full">√□</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">x³</span></div><button type="button" data-ckey="^2" class="ckey mathda-key mathda-key-sci w-full italic font-serif">x²</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">ⁿ√□</span></div><button type="button" data-ckey="^(" class="ckey mathda-key mathda-key-sci w-full italic font-serif" title="Lũy thừa (SHIFT: Căn bậc n ⁿ√□)">x<sup>□</sup></button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">10ˣ</span></div><button type="button" data-ckey="log(" class="ckey mathda-key mathda-key-sci w-full">log</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">eˣ</span></div><button type="button" data-ckey="ln(" class="ckey mathda-key mathda-key-sci w-full">ln</button></div>
+
+          <!-- Row S3: (-), °'", log□, sin, cos, tan -->
+          <div><div class="mathda-sub"><span class="mathda-gold">∠</span><span class="mathda-pink">A</span></div><button type="button" data-ckey="NEG" class="ckey mathda-key mathda-key-sci w-full" title="Dấu âm (ALPHA: A)">(−)</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">←</span><span class="mathda-pink">B</span></div><button type="button" data-ckey="pi/180*" class="ckey mathda-key mathda-key-sci w-full text-[11px]" title="Đổi độ sang rad">° ′ ″</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">Abs</span><span class="mathda-pink">C</span></div><button type="button" data-ckey="logbase(" class="ckey mathda-key mathda-key-sci w-full text-[10px]" title="Logarit cơ số a: logbase(a,b)">log<sub>□</sub>□</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">sin⁻¹</span><span class="mathda-pink">D</span></div><button type="button" data-ckey="sin(" class="ckey mathda-key mathda-key-sci w-full">sin</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">cos⁻¹</span><span class="mathda-pink">E</span></div><button type="button" data-ckey="cos(" class="ckey mathda-key mathda-key-sci w-full">cos</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">tan⁻¹</span><span class="mathda-pink">F</span></div><button type="button" data-ckey="tan(" class="ckey mathda-key mathda-key-sci w-full">tan</button></div>
+
+          <!-- Row S4: RCL, ENG, (, ), S⇔D, M+ -->
+          <div><div class="mathda-sub"><span class="mathda-gold">STO</span></div><button type="button" data-ckey="RCL" class="ckey mathda-key mathda-key-sci w-full text-[10px]" title="Gọi biến nhớ (SHIFT: STO lưu biến)">RCL</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">←</span><span class="mathda-pink">i</span></div><button type="button" data-ckey="ENG" class="ckey mathda-key mathda-key-sci w-full text-[10px]" title="Dạng kỹ thuật ENG (ALPHA: i)">ENG</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">%</span><span class="mathda-pink">,</span></div><button type="button" data-ckey="(" class="ckey mathda-key mathda-key-sci w-full">(</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">,</span><span class="mathda-pink">y</span></div><button type="button" data-ckey=")" class="ckey mathda-key mathda-key-sci w-full">)</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">a b/c</span><span class="mathda-pink">z</span></div><button type="button" data-ckey="TOGGLE_SD" class="ckey mathda-key mathda-key-sci w-full text-[10.5px]">S⇔D</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">M−</span><span class="mathda-pink">M</span></div><button type="button" data-ckey="M_PLUS" class="ckey mathda-key mathda-key-sci w-full text-[10.5px]" title="Cộng vào nhớ M (SHIFT: M−, ALPHA: M)">M+</button></div>
         </div>
 
-        <!-- SCIENTIFIC ROWS (6 columns · Authentic MathDA / fx-580VN X styling) -->
-        <div class="grid grid-cols-6 gap-1">
-          <div><div class="mathda-sub"><span class="mathda-gold">□/□</span><span class="mathda-pink">A</span></div><button type="button" data-ckey="/" class="ckey mathda-key mathda-key-sci w-full"><span class="key-frac"><span>□</span><span>□</span></span></button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">∛□</span><span class="mathda-pink">B</span></div><button type="button" data-ckey="sqrt(" class="ckey mathda-key mathda-key-sci w-full">√□</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">x³</span><span class="mathda-pink">C</span></div><button type="button" data-ckey="^2" class="ckey mathda-key mathda-key-sci w-full italic">x²</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">ˣ√□</span><span class="mathda-pink">D</span></div><button type="button" data-ckey="^(" class="ckey mathda-key mathda-key-sci w-full italic">x<sup>□</sup></button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">10ˣ</span><span class="mathda-pink">E</span></div><button type="button" data-ckey="log(" class="ckey mathda-key mathda-key-sci w-full">log</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">eˣ</span><span class="mathda-pink">F</span></div><button type="button" data-ckey="ln(" class="ckey mathda-key mathda-key-sci w-full">ln</button></div>
-
-          <div><div class="mathda-sub"><span class="mathda-gold">Abs</span><span class="mathda-pink">x</span></div><button type="button" data-ckey="abs(" class="ckey mathda-key mathda-key-sci w-full">|□|</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">x!</span><span class="mathda-pink">y</span></div><button type="button" data-ckey="^-1" class="ckey mathda-key mathda-key-sci w-full italic">x⁻¹</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">sin⁻¹</span><span class="mathda-pink">z</span></div><button type="button" data-ckey="sin(" class="ckey mathda-key mathda-key-sci w-full">sin</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">cos⁻¹</span></div><button type="button" data-ckey="cos(" class="ckey mathda-key mathda-key-sci w-full">cos</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">tan⁻¹</span></div><button type="button" data-ckey="tan(" class="ckey mathda-key mathda-key-sci w-full">tan</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">nCr</span><span class="mathda-pink">nPr</span></div><button type="button" data-ckey="nCr(" class="ckey mathda-key mathda-key-sci w-full text-[10.5px]">nCr</button></div>
-
-          <div><div class="mathda-sub"><span class="mathda-gold">MATRIX</span></div><button type="button" data-ckey="MODE_MAT" class="ckey mathda-key mathda-key-sci w-full text-[10.5px]">MAT</button></div>
-          <div><div class="mathda-sub"><span class="mathda-pink">i</span></div><button type="button" data-ckey="MODE_CMPLX" class="ckey mathda-key mathda-key-sci w-full text-[10px]">CMPLX</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">π</span></div><button type="button" data-ckey="(" class="ckey mathda-key mathda-key-sci w-full">(</button></div>
-          <div><div class="mathda-sub"><span class="mathda-pink">e</span></div><button type="button" data-ckey=")" class="ckey mathda-key mathda-key-sci w-full">)</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">a/b⇔d</span></div><button type="button" data-ckey="TOGGLE_SD" class="ckey mathda-key mathda-key-sci w-full text-[11px] mathda-gold">S⇔D</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">e</span><span class="mathda-pink">π</span></div><button type="button" data-ckey="pi" class="ckey mathda-key mathda-key-sci w-full">π</button></div>
+        <!-- EXACTLY 1 UNIFIED-TONE 5-KEY EXTENSION ROW IN THE MIDDLE (∫f(x), dⁿ/dxⁿ, lim, −∞, +∞) -->
+        <div class="grid grid-cols-5 gap-1 pt-0.5">
+          <button type="button" data-ckey="MODE_INT_INDEF" class="ckey mathda-key mathda-key-sci w-full text-[11px] font-serif" title="Nguyên hàm bất định ∫f(x)dx">∫f(x)</button>
+          <button type="button" data-ckey="MODE_DERIV" class="ckey mathda-key mathda-key-sci w-full text-[10.5px]" title="Đạo hàm cấp n"><span class="key-frac"><span>d<sup>n</sup></span><span>dx<sup>n</sup></span></span></button>
+          <button type="button" data-ckey="MODE_LIMIT" class="ckey mathda-key mathda-key-sci w-full text-[11.5px]" title="Giới hạn lim">lim</button>
+          <button type="button" data-ckey="-inf" class="ckey mathda-key mathda-key-sci w-full text-[12px]" title="Âm vô cực (dùng cho tích phân suy rộng)">−∞</button>
+          <button type="button" data-ckey="inf" class="ckey mathda-key mathda-key-sci w-full text-[12px]" title="Dương vô cực (dùng cho tích phân suy rộng)">+∞</button>
         </div>
 
-        <!-- LOWER NUMERIC PAD (Crisp White Keys + Vibrant Blue DEL/AC like Image 2!) -->
+        <!-- LOWER NUMERIC PAD (100% Real-World 5x4 Keys · Dark Gray DEL & AC) -->
         <div class="grid grid-cols-5 gap-1.5 pt-0.5">
           <div><div class="mathda-sub"><span class="mathda-gold">CONST</span></div><button type="button" data-ckey="7" class="ckey mathda-key mathda-key-num w-full">7</button></div>
           <div><div class="mathda-sub"><span class="mathda-gold">CONV</span></div><button type="button" data-ckey="8" class="ckey mathda-key mathda-key-num w-full">8</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">Limit</span><span class="mathda-pink">∞</span></div><button type="button" data-ckey="9" class="ckey mathda-key mathda-key-num w-full">9</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">INS</span><span class="mathda-pink">UNDO</span></div><button type="button" data-ckey="DEL" class="ckey mathda-key mathda-key-blue w-full">DEL</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">OFF</span></div><button type="button" data-ckey="AC" class="ckey mathda-key mathda-key-blue w-full">AC</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">RESET</span></div><button type="button" data-ckey="9" class="ckey mathda-key mathda-key-num w-full">9</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">INS</span><span class="mathda-pink">UNDO</span></div><button type="button" data-ckey="DEL" class="ckey mathda-key mathda-key-dark w-full">DEL</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">OFF</span></div><button type="button" data-ckey="AC" class="ckey mathda-key mathda-key-dark w-full">AC</button></div>
 
-          <div><div class="mathda-sub"><span class="mathda-gold">MAT</span></div><button type="button" data-ckey="4" class="ckey mathda-key mathda-key-num w-full">4</button></div>
+          <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="4" class="ckey mathda-key mathda-key-num w-full">4</button></div>
           <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="5" class="ckey mathda-key mathda-key-num w-full">5</button></div>
           <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="6" class="ckey mathda-key mathda-key-num w-full">6</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">nPr</span><span class="mathda-pink">GCD</span></div><button type="button" data-ckey="*" class="ckey mathda-key mathda-key-num w-full">×</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">nCr</span><span class="mathda-pink">LCM</span></div><button type="button" data-ckey="/" class="ckey mathda-key mathda-key-num w-full">÷</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">nPr</span></div><button type="button" data-ckey="*" class="ckey mathda-key mathda-key-num w-full">×</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">nCr</span></div><button type="button" data-ckey="/" class="ckey mathda-key mathda-key-num w-full">÷</button></div>
 
           <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="1" class="ckey mathda-key mathda-key-num w-full">1</button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">CMPLX</span></div><button type="button" data-ckey="2" class="ckey mathda-key mathda-key-num w-full">2</button></div>
+          <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="2" class="ckey mathda-key mathda-key-num w-full">2</button></div>
           <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="3" class="ckey mathda-key mathda-key-num w-full">3</button></div>
           <div><div class="mathda-sub"><span class="mathda-gold">Pol</span></div><button type="button" data-ckey="+" class="ckey mathda-key mathda-key-num w-full">+</button></div>
           <div><div class="mathda-sub"><span class="mathda-gold">Rec</span></div><button type="button" data-ckey="-" class="ckey mathda-key mathda-key-num w-full">−</button></div>
 
-          <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="0" class="ckey mathda-key mathda-key-num w-full">0</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">Rnd</span></div><button type="button" data-ckey="0" class="ckey mathda-key mathda-key-num w-full">0</button></div>
           <div><div class="mathda-sub"><span class="mathda-gold">Ran#</span></div><button type="button" data-ckey="." class="ckey mathda-key mathda-key-num w-full">.</button></div>
           <div><div class="mathda-sub"><span class="mathda-gold">π</span><span class="mathda-pink">e</span></div><button type="button" data-ckey="*10^(" class="ckey mathda-key mathda-key-num w-full text-xs">×10<sup>x</sup></button></div>
-          <div><div class="mathda-sub"><span class="mathda-gold">%</span></div><button type="button" data-ckey="ANS" class="ckey mathda-key mathda-key-num w-full text-sm">Ans</button></div>
-          <div><div class="mathda-sub"><span>&nbsp;</span></div><button type="button" data-ckey="SOLVE" class="ckey mathda-key mathda-key-num w-full text-blue-700">=</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">PreAns</span></div><button type="button" data-ckey="ANS" class="ckey mathda-key mathda-key-num w-full text-sm">Ans</button></div>
+          <div><div class="mathda-sub"><span class="mathda-gold">≈</span></div><button type="button" data-ckey="SOLVE" class="ckey mathda-key mathda-key-num w-full text-blue-700">=</button></div>
         </div>
       </div>
 
@@ -1431,6 +1721,8 @@
     let exactMode = true, lastAnsValue = 0, shiftActive = false, alphaActive = false, angleUnit = "RAD";
     function _angIn(v) { return angleUnit === "DEG" ? (v * Math.PI) / 180 : (angleUnit === "GRA" ? (v * Math.PI) / 200 : v); }
     function _angOut(v) { return angleUnit === "DEG" ? (v * 180) / Math.PI : (angleUnit === "GRA" ? (v * 200) / Math.PI : v); }
+    function _nroot(n, v) { if (!Number.isFinite(n) || Math.abs(n) < 1e-12) return NaN; if (v < 0 && Math.abs(n - Math.round(n)) < 1e-9 && Math.abs(Math.round(n)) % 2 === 1) return -Math.pow(-v, 1 / n); return Math.pow(v, 1 / n); }
+    function _logbase(a, b) { if (a <= 0 || Math.abs(a - 1) < 1e-12 || b <= 0) return NaN; return Math.log(b) / Math.log(a); }
     function _fact(n) { n = Math.round(n); if (n < 0 || n > 170) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
     function _nPr(n, r) { return _fact(n) / _fact(n - r); }
     function _nCr(n, r) { return _fact(n) / (_fact(r) * _fact(n - r)); }
@@ -1552,6 +1844,12 @@
     function escapeHtml(s) { return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
     function renderMathHTML(raw) {
       let s = escapeHtml(String(raw || "").trim()); if (!s) return '<span class="opacity-40">□</span>';
+      s = s.replace(/nroot\(([^(),]+),([^()]+)\)/gi, '<span class="math-root-idx">$1</span><span class="math-sqrt"><span class="rad">√</span><span class="rad-body">$2</span></span>');
+      s = s.replace(/nroot\(([^(),]+),([^()]*)$/gi, '<span class="math-root-idx">$1</span><span class="math-sqrt"><span class="rad">√</span><span class="rad-body">$2</span></span>');
+      s = s.replace(/nroot\(([^(),]*)$/gi, '<span class="math-root-idx">$1</span><span class="math-sqrt"><span class="rad">√</span><span class="rad-body">□</span></span>');
+      s = s.replace(/logbase\(([^(),]+),([^()]+)\)/gi, 'log<sub>$1</sub>($2)');
+      s = s.replace(/logbase\(([^(),]*)$/gi, 'log<sub>$1</sub>(□)');
+      s = s.replace(/-inf\b/gi, '−∞').replace(/\binf\b/gi, '+∞');
       s = s.replace(/cbrt\(([^()]+)\)/gi, '<span class="math-root-idx">3</span><span class="math-sqrt"><span class="rad">√</span><span class="rad-body">$1</span></span>');
       for (let p = 0; p < 3; p++) s = s.replace(/sqrt\(([^()]+)\)/gi, '<span class="math-sqrt"><span class="rad">√</span><span class="rad-body">$1</span></span>');
       s = s.replace(/sqrt\(([^()]*)$/gi, '<span class="math-sqrt"><span class="rad">√</span><span class="rad-body">$1</span></span>');
@@ -1564,12 +1862,429 @@
       s = s.replace(/([a-zA-Z0-9_.π]+(?:<sup>[^<]+<\/sup>)?)\s*\/\s*\(([^()]+)\)/g, '<span class="math-frac"><span class="num">$1</span><span class="den">$2</span></span>');
       s = s.replace(/\(([^()]+)\)\s*\/\s*([a-zA-Z0-9_.π]+(?:<sup>[^<]+<\/sup>)?)/g, '<span class="math-frac"><span class="num">$1</span><span class="den">$2</span></span>');
       s = s.replace(/([a-zA-Z0-9_.π]+(?:<sup>[^<]+<\/sup>)?)\s*\/\s*([a-zA-Z0-9_.π]+(?:<sup>[^<]+<\/sup>)?)/g, '<span class="math-frac"><span class="num">$1</span><span class="den">$2</span></span>');
-      return s.replace(/\bpi\b/gi, 'π').replace(/\*/g, '×').replace(/ - /g, ' − ').replace(/(^|[(=+\s])-/g, '$1−');
+      return s.replace(/\bpi\b/gi, 'π').replace(/(\d)\s*\*\s*(?=[a-zA-Z(])/g, '$1').replace(/\*/g, '×').replace(/ - /g, ' − ').replace(/(^|[(=+\s])-/g, '$1−');
     }
     const casioCursorMap = new WeakMap();
     const casioCalcHistory = [];
     let casioHistIdx = -1;
-    const _CASIO_FN_TOKENS = ["sqrt(","cbrt(","asin(","acos(","atan(","sin(","cos(","tan(","abs(","log(","ln(","exp(","fact(","nCr(","nPr(","pi"];
+    const _CASIO_FN_TOKENS = ["nroot(","logbase(","sqrt(","cbrt(","asin(","acos(","atan(","sin(","cos(","tan(","abs(","log(","ln(","exp(","fact(","nCr(","nPr(","-inf","inf","pi"];
+
+    // ================= AUTHENTIC NATURAL-V.P.A.M. 2D TREE EDITOR =================
+    const vpamStateMap = new WeakMap();
+    const casioVars = { A: 0, B: 0, C: 0, D: 0, E: 0, F: 0, x: 0, y: 0, M: 0 };
+    let stoPending = false;
+    let calcPoweredOff = false;
+    let calcFormatMode = "Norm"; // "Norm" | "Fix2" | "Fix4" | "Sci"
+    let calcPromptState = null;  // { expr, vars, idx, inputStr }
+    let solvePromptState = null; // { expr, inputStr }
+
+    function _vpamCloneSeq(seq) {
+      return seq.map(item => typeof item === "string" ? item : { type: item.type, slots: item.slots.map(_vpamCloneSeq) });
+    }
+    function _vpamFindParent(root, targetSeq) {
+      if (root === targetSeq) return null;
+      for (let i = 0; i < root.length; i++) {
+        const it = root[i];
+        if (typeof it !== "string") {
+          for (let s = 0; s < it.slots.length; s++) {
+            if (it.slots[s] === targetSeq) return { parentSeq: root, nodeIdx: i, node: it, slotIdx: s };
+            const found = _vpamFindParent(it.slots[s], targetSeq);
+            if (found) return found;
+          }
+        }
+      }
+      return null;
+    }
+    function _vpamGetPath(root, targetSeq) {
+      if (root === targetSeq) return "";
+      for (let i = 0; i < root.length; i++) {
+        const it = root[i];
+        if (typeof it !== "string") {
+          for (let s = 0; s < it.slots.length; s++) {
+            if (it.slots[s] === targetSeq) return `${i}:${s}`;
+            const sub = _vpamGetPath(it.slots[s], targetSeq);
+            if (sub !== null) return `${i}:${s}.${sub}`;
+          }
+        }
+      }
+      return null;
+    }
+    function _vpamResolvePath(root, pathStr) {
+      if (!pathStr) return root;
+      let cur = root;
+      for (const seg of pathStr.split(".")) {
+        const [ni, si] = seg.split(":").map(Number);
+        if (!cur[ni] || typeof cur[ni] === "string" || !cur[ni].slots[si]) return root;
+        cur = cur[ni].slots[si];
+      }
+      return cur;
+    }
+    function _vpamSerializeSeq(seq) {
+      return seq.map(item => {
+        if (typeof item === "string") return item;
+        const ss = item.slots.map(_vpamSerializeSeq);
+        if (item.type === "nroot") return `nroot(${ss[0] || "2"},${ss[1] || ""})`;
+        if (item.type === "sqrt") return `sqrt(${ss[0] || ""})`;
+        if (item.type === "cbrt") return `cbrt(${ss[0] || ""})`;
+        if (item.type === "frac") return `((${ss[0] || "0"})/(${ss[1] || "1"}))`;
+        if (item.type === "mixfrac") return `((${ss[0] || "0"})+((${ss[1] || "0"})/(${ss[2] || "1"})))`;
+        if (item.type === "pow") return `^(${ss[0] || "1"})`;
+        if (item.type === "logbase") return `logbase(${ss[0] || "10"},${ss[1] || ""})`;
+        if (item.type === "abs") return `abs(${ss[0] || ""})`;
+        return "";
+      }).join("");
+    }
+    function _vpamFindMatchingParen(s, openIdx) {
+      let depth = 0;
+      for (let i = openIdx; i < s.length; i++) {
+        if (s[i] === "(") depth++;
+        else if (s[i] === ")") { depth--; if (depth === 0) return i; }
+      }
+      return -1;
+    }
+    function _vpamSplitTopComma(s) {
+      let depth = 0;
+      for (let i = 0; i < s.length; i++) {
+        if (s[i] === "(") depth++;
+        else if (s[i] === ")") depth--;
+        else if (s[i] === "," && depth === 0) return [s.slice(0, i), s.slice(i + 1)];
+      }
+      return null;
+    }
+    function _vpamStripOuterParens(s) {
+      let t = s.trim();
+      while (t.startsWith("(") && t.endsWith(")") && _vpamFindMatchingParen(t, 0) === t.length - 1) {
+        t = t.slice(1, -1).trim();
+      }
+      return t;
+    }
+    function _vpamSeqFromPlainString(str) {
+      const s = String(str || "").trim();
+      if (!s) return [];
+
+      // 1. Check for top-level division A / B (not inside parentheses, and not separated by top-level + or -)
+      let depth = 0, topAddSub = false, topDivIdx = -1;
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (depth === 0) {
+          if (i > 0 && (ch === "+" || ch === "-") && !/[eE^*/(]/.test(s[i - 1])) topAddSub = true;
+          else if (ch === "/" && topDivIdx === -1) topDivIdx = i;
+        }
+      }
+      if (!topAddSub && topDivIdx > 0 && topDivIdx < s.length - 1) {
+        const numStr = _vpamStripOuterParens(s.slice(0, topDivIdx));
+        const denStr = _vpamStripOuterParens(s.slice(topDivIdx + 1));
+        return [{ type: "frac", slots: [_vpamSeqFromPlainString(numStr), _vpamSeqFromPlainString(denStr)] }];
+      }
+
+      // 2. Scan left-to-right, converting nroot/sqrt/cbrt/logbase/abs, ^(...)/^n, and inline a/b into real 2D VPAM nodes
+      const seq = [];
+      let i = 0;
+      while (i < s.length) {
+        if (s[i] === " ") { i++; continue; }
+
+        // Template functions: nroot(a,b), logbase(a,b), sqrt(a), cbrt(a), abs(a)
+        const tplMatch = s.slice(i).match(/^(nroot|logbase|sqrt|cbrt|abs)\(/i);
+        if (tplMatch) {
+          const fname = tplMatch[1].toLowerCase();
+          const openIdx = i + fname.length;
+          const closeIdx = _vpamFindMatchingParen(s, openIdx);
+          if (closeIdx > openIdx) {
+            const inner = s.slice(openIdx + 1, closeIdx);
+            if (fname === "nroot" || fname === "logbase") {
+              const parts = _vpamSplitTopComma(inner);
+              const s0 = parts ? _vpamSeqFromPlainString(parts[0]) : _vpamSeqFromPlainString(inner);
+              const s1 = parts ? _vpamSeqFromPlainString(parts[1]) : [];
+              seq.push({ type: fname, slots: [s0, s1] });
+            } else {
+              seq.push({ type: fname, slots: [_vpamSeqFromPlainString(inner)] });
+            }
+            i = closeIdx + 1;
+            continue;
+          }
+        }
+
+        // Exponent: ^(expr) or ^(-?number or single var)
+        if (s[i] === "^") {
+          if (s[i + 1] === "(") {
+            const closeIdx = _vpamFindMatchingParen(s, i + 1);
+            if (closeIdx > i + 1) {
+              const expInner = s.slice(i + 2, closeIdx);
+              seq.push({ type: "pow", slots: [_vpamSeqFromPlainString(expInner)] });
+              i = closeIdx + 1;
+              continue;
+            }
+          }
+          const expM = s.slice(i + 1).match(/^(-?[0-9]+(?:\.[0-9]+)?|[a-zA-Z])/);
+          if (expM) {
+            seq.push({ type: "pow", slots: [_vpamSeqFromPlainString(expM[1])] });
+            i += 1 + expM[1].length;
+            continue;
+          }
+        }
+
+        // Inline parenthesized fraction: ((num)/(den))
+        if (s[i] === "(") {
+          const closeIdx = _vpamFindMatchingParen(s, i);
+          if (closeIdx > i) {
+            const inner = s.slice(i + 1, closeIdx);
+            let d2 = 0, hasAS = false, dIdx = -1;
+            for (let j = 0; j < inner.length; j++) {
+              if (inner[j] === "(") d2++;
+              else if (inner[j] === ")") d2--;
+              else if (d2 === 0) {
+                if (j > 0 && (inner[j] === "+" || inner[j] === "-") && !/[eE^*/(]/.test(inner[j - 1])) hasAS = true;
+                else if (inner[j] === "/" && dIdx === -1) dIdx = j;
+              }
+            }
+            if (!hasAS && dIdx > 0 && dIdx < inner.length - 1) {
+              const nS = _vpamStripOuterParens(inner.slice(0, dIdx));
+              const dS = _vpamStripOuterParens(inner.slice(dIdx + 1));
+              seq.push({ type: "frac", slots: [_vpamSeqFromPlainString(nS), _vpamSeqFromPlainString(dS)] });
+              i = closeIdx + 1;
+              continue;
+            }
+          }
+        }
+
+        // Hide redundant '*' between digit and variable (e.g. 3*x^2 -> 3x²)
+        if (s[i] === "*" && seq.length > 0 && /^[0-9)]$/.test(String(seq[seq.length - 1])) && /[a-zA-Z(]/.test(s[i + 1] || "")) {
+          i++;
+          continue;
+        }
+
+        let matched = null;
+        for (const tok of _CASIO_FN_TOKENS) {
+          if (s.startsWith(tok, i)) { matched = tok; break; }
+        }
+        if (matched) { seq.push(matched); i += matched.length; }
+        else { seq.push(s[i]); i++; }
+      }
+      return seq;
+    }
+    function getVpamState(el) {
+      if (!el) return null;
+      let st = vpamStateMap.get(el);
+      if (!st || st.lastSynced !== (el.value || "")) {
+        const root = _vpamSeqFromPlainString(el.value || "");
+        st = { root, curSeq: root, idx: root.length, undoStack: [], lastSynced: el.value || "" };
+        vpamStateMap.set(el, st);
+      }
+      return st;
+    }
+    function _vpamPushUndo(st) {
+      const path = _vpamGetPath(st.root, st.curSeq) || "";
+      st.undoStack.push({ root: _vpamCloneSeq(st.root), path, idx: st.idx });
+      if (st.undoStack.length > 30) st.undoStack.shift();
+    }
+    function _vpamSyncToInput(el, st) {
+      const ser = _vpamSerializeSeq(st.root);
+      el.value = ser;
+      st.lastSynced = ser;
+      setCasioCursor(el, ser.length);
+    }
+    function vpamUndo(el) {
+      const st = getVpamState(el);
+      if (!st || !st.undoStack.length) return false;
+      const snap = st.undoStack.pop();
+      st.root = snap.root;
+      st.curSeq = _vpamResolvePath(st.root, snap.path);
+      st.idx = Math.min(snap.idx, st.curSeq.length);
+      _vpamSyncToInput(el, st);
+      return true;
+    }
+    function vpamInsertTemplate(el, type, grabPrevIntoSlot0 = false) {
+      const st = getVpamState(el);
+      if (!st) return;
+      _vpamPushUndo(st);
+      const slotCounts = { nroot: 2, sqrt: 1, cbrt: 1, frac: 2, mixfrac: 3, pow: 1, logbase: 2, abs: 1 };
+      const cnt = slotCounts[type] || 1;
+      const slots = Array.from({ length: cnt }, () => []);
+      if (grabPrevIntoSlot0 && st.idx > 0) {
+        let start = st.idx;
+        while (start > 0 && typeof st.curSeq[start - 1] === "string" && /^[0-9.a-zA-Zπ]$/.test(st.curSeq[start - 1])) {
+          start--;
+        }
+        if (start < st.idx) {
+          slots[0] = st.curSeq.splice(start, st.idx - start);
+          st.idx = start;
+        }
+      }
+      const node = { type, slots };
+      st.curSeq.splice(st.idx, 0, node);
+      const targetSlot = (grabPrevIntoSlot0 && slots[0].length > 0 && cnt > 1) ? 1 : 0;
+      st.curSeq = node.slots[targetSlot];
+      st.idx = st.curSeq.length;
+      _vpamSyncToInput(el, st);
+    }
+    function vpamInsertToken(el, tok) {
+      const st = getVpamState(el);
+      if (!st) return;
+      _vpamPushUndo(st);
+      if (tok === "AC") {
+        st.root = [];
+        st.curSeq = st.root;
+        st.idx = 0;
+        _vpamSyncToInput(el, st);
+        return;
+      }
+      if (tok === "DEL") {
+        if (st.idx > 0) {
+          const prev = st.curSeq[st.idx - 1];
+          if (typeof prev !== "string") {
+            const allEmpty = prev.slots.every(sl => sl.length === 0);
+            if (allEmpty) {
+              st.curSeq.splice(st.idx - 1, 1);
+              st.idx--;
+            } else {
+              st.curSeq = prev.slots[prev.slots.length - 1];
+              st.idx = st.curSeq.length;
+            }
+          } else {
+            st.curSeq.splice(st.idx - 1, 1);
+            st.idx--;
+          }
+        } else {
+          const p = _vpamFindParent(st.root, st.curSeq);
+          if (p) {
+            if (p.node.slots.every(sl => sl.length === 0)) {
+              p.parentSeq.splice(p.nodeIdx, 1);
+              st.curSeq = p.parentSeq;
+              st.idx = p.nodeIdx;
+            } else if (p.slotIdx > 0) {
+              st.curSeq = p.node.slots[p.slotIdx - 1];
+              st.idx = st.curSeq.length;
+            } else {
+              // Unwrap slot 0 into parent if deleting at very start of template
+              const merged = p.node.slots.flat();
+              p.parentSeq.splice(p.nodeIdx, 1, ...merged);
+              st.curSeq = p.parentSeq;
+              st.idx = p.nodeIdx;
+            }
+          }
+        }
+        _vpamSyncToInput(el, st);
+        return;
+      }
+      st.curSeq.splice(st.idx, 0, tok);
+      st.idx++;
+      _vpamSyncToInput(el, st);
+    }
+    function vpamMoveLeft(el) {
+      const st = getVpamState(el);
+      if (!st) return false;
+      if (st.idx > 0) {
+        const prev = st.curSeq[st.idx - 1];
+        if (typeof prev !== "string") {
+          st.curSeq = prev.slots[prev.slots.length - 1];
+          st.idx = st.curSeq.length;
+          return true;
+        }
+        st.idx--;
+        return true;
+      }
+      const p = _vpamFindParent(st.root, st.curSeq);
+      if (!p) return false;
+      if (p.slotIdx > 0) {
+        st.curSeq = p.node.slots[p.slotIdx - 1];
+        st.idx = st.curSeq.length;
+        return true;
+      }
+      st.curSeq = p.parentSeq;
+      st.idx = p.nodeIdx;
+      return true;
+    }
+    function vpamMoveRight(el) {
+      const st = getVpamState(el);
+      if (!st) return false;
+      if (st.idx < st.curSeq.length) {
+        const nxt = st.curSeq[st.idx];
+        if (typeof nxt !== "string") {
+          st.curSeq = nxt.slots[0];
+          st.idx = 0;
+          return true;
+        }
+        st.idx++;
+        return true;
+      }
+      const p = _vpamFindParent(st.root, st.curSeq);
+      if (!p) return false;
+      if (p.slotIdx < p.node.slots.length - 1) {
+        st.curSeq = p.node.slots[p.slotIdx + 1];
+        st.idx = 0;
+        return true;
+      }
+      st.curSeq = p.parentSeq;
+      st.idx = p.nodeIdx + 1;
+      return true;
+    }
+    function vpamMoveVertical(el, dir) {
+      // dir: -1 (UP), +1 (DOWN) -> jump between slots of frac / nroot / logbase
+      const st = getVpamState(el);
+      if (!st) return false;
+      const p = _vpamFindParent(st.root, st.curSeq);
+      if (!p || p.node.slots.length < 2) return false;
+      const nextSlot = p.slotIdx + dir;
+      if (nextSlot >= 0 && nextSlot < p.node.slots.length) {
+        st.curSeq = p.node.slots[nextSlot];
+        st.idx = st.curSeq.length;
+        return true;
+      }
+      return false;
+    }
+    function _vpamFormatAtom(tok) {
+      if (tok === "pi") return "π";
+      if (tok === "-inf") return "−∞";
+      if (tok === "inf") return "+∞";
+      if (tok === "*") return "×";
+      if (tok === "-") return "−";
+      if (tok === "+") return "+";
+      if (tok === "sqrt(") return "√(";
+      if (tok === "cbrt(") return "∛(";
+      if (tok === "^-1") return "<sup>−1</sup>";
+      if (tok === "^2") return "<sup>2</sup>";
+      if (tok === "^3") return "<sup>3</sup>";
+      if (tok === "*10^(") return "×10<sup>(</sup>";
+      return String(tok).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+    }
+    function renderVpamSeqHTML(inputId, st, seq, isActiveInput, pathPrefix = "") {
+      const isActiveSeq = isActiveInput && st.curSeq === seq;
+      const isEmpty = seq.length === 0;
+      const cls = `vpam-seq${isEmpty && pathPrefix !== "" ? " vpam-empty-box" : ""}${isActiveSeq && pathPrefix !== "" ? " vpam-active-seq" : ""}`;
+      let out = "";
+      for (let i = 0; i <= seq.length; i++) {
+        if (isActiveSeq && st.idx === i) out += '<span class="casio-caret"></span>';
+        if (i === seq.length) break;
+        const item = seq[i];
+        if (typeof item === "string") {
+          out += _vpamFormatAtom(item);
+        } else {
+          const pBase = pathPrefix ? `${pathPrefix}.${i}` : `${i}`;
+          const rSlot = sIdx => renderVpamSeqHTML(inputId, st, item.slots[sIdx], isActiveInput, `${pBase}:${sIdx}`);
+          if (item.type === "nroot") {
+            out += `<span class="vpam-nroot"><span class="vpam-nroot-idx">${rSlot(0)}</span><span class="vpam-rad-wrap"><span class="vpam-rad-sym">√</span><span class="vpam-rad-body">${rSlot(1)}</span></span></span>`;
+          } else if (item.type === "sqrt") {
+            out += `<span class="vpam-rad-wrap"><span class="vpam-rad-sym">√</span><span class="vpam-rad-body">${rSlot(0)}</span></span>`;
+          } else if (item.type === "cbrt") {
+            out += `<span class="vpam-nroot"><span class="vpam-nroot-idx">3</span><span class="vpam-rad-wrap"><span class="vpam-rad-sym">√</span><span class="vpam-rad-body">${rSlot(0)}</span></span></span>`;
+          } else if (item.type === "frac") {
+            out += `<span class="math-frac"><span class="num">${rSlot(0)}</span><span class="den">${rSlot(1)}</span></span>`;
+          } else if (item.type === "mixfrac") {
+            out += `<span class="inline-flex items-center gap-0.5">${rSlot(0)}<span class="math-frac"><span class="num">${rSlot(1)}</span><span class="den">${rSlot(2)}</span></span></span>`;
+          } else if (item.type === "pow") {
+            out += `<span class="vpam-pow">${rSlot(0)}</span>`;
+          } else if (item.type === "logbase") {
+            out += `<span>log<span class="vpam-sub">${rSlot(0)}</span>(${rSlot(1)})</span>`;
+          } else if (item.type === "abs") {
+            out += `<span class="vpam-abs">${rSlot(0)}</span>`;
+          }
+        }
+      }
+      if (isEmpty && pathPrefix !== "" && !isActiveSeq) out += '<span class="opacity-45 text-[0.8em]">□</span>';
+      return `<span class="${cls}" data-vpam-input="${inputId}" data-vpam-path="${pathPrefix}">${out}</span>`;
+    }
 
     function getCasioCursor(el) {
       if (!el) return 0;
@@ -1659,6 +2374,7 @@
       const reps = [
         [/\basin\s*\(/g, "_angOut(Math.asin("], [/\bacos\s*\(/g, "_angOut(Math.acos("], [/\batan\s*\(/g, "_angOut(Math.atan("],
         [/\bsin\s*\(/g, "Math.sin(_angIn("], [/\bcos\s*\(/g, "Math.cos(_angIn("], [/\btan\s*\(/g, "Math.tan(_angIn("],
+        [/\bnroot\b/g, "_nroot"], [/\blogbase\b/g, "_logbase"],
         [/\bcbrt\b/g, "Math.cbrt"], [/\bsqrt\b/g, "Math.sqrt"], [/\babs\b/g, "Math.abs"],
         [/\bln\b/g, "Math.log"], [/\blog\b/g, "Math.log10"], [/\bexp\b/g, "Math.exp"],
         [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"],
@@ -1674,6 +2390,7 @@
       for (const [re, rep] of [
         [/\basin\b/g, "_asin"], [/\bacos\b/g, "_acos"], [/\batan\b/g, "_atan"],
         [/\bsin\b/g, "_sin"], [/\bcos\b/g, "_cos"], [/\btan\b/g, "_tan"],
+        [/\bnroot\b/g, "_nroot"], [/\blogbase\b/g, "_logbase"],
         [/\bcbrt\b/g, "Math.cbrt"], [/\bsqrt\b/g, "Math.sqrt"], [/\babs\b/g, "Math.abs"],
         [/\bln\b/g, "Math.log"], [/\blog\b/g, "Math.log10"], [/\bexp\b/g, "Math.exp"],
         [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"],
@@ -2569,26 +3286,40 @@
     function lcdSlotHTML(inputId, fallback = "□") {
       const el = document.getElementById(inputId);
       const isAct = lastFocusedCasioInput && lastFocusedCasioInput.id === inputId;
-      const v = el ? el.value : "";
-      if (!v) {
-        return `<span data-slot-id="${inputId}" class="lcd-slot ${isAct ? "active-slot" : ""}">${isAct ? '<span class="casio-caret"></span>' : ""}<span class="opacity-45">${fallback}</span></span>`;
+      const st = getVpamState(el);
+      if (!st || (st.root.length === 0 && !isAct)) {
+        return `<span data-slot-id="${inputId}" class="lcd-slot lcd-slot-empty ${isAct ? "active-slot" : ""}"><span class="opacity-45">${fallback}</span></span>`;
       }
-      if (isAct) {
-        const pos = getCasioCursor(el);
-        if (pos < v.length) {
-          const leftSeg = _formatCursorSegment(v.slice(0, pos));
-          const rightSeg = _formatCursorSegment(v.slice(pos));
-          return `<span data-slot-id="${inputId}" class="lcd-slot active-slot font-mono-math tracking-tight">${leftSeg}<span class="casio-caret"></span>${rightSeg}</span>`;
-        }
-        return `<span data-slot-id="${inputId}" class="lcd-slot active-slot">${renderMathHTML(v)}<span class="casio-caret"></span></span>`;
+      if (st.root.length === 0 && isAct) {
+        return `<span data-slot-id="${inputId}" class="lcd-slot lcd-slot-empty active-slot"><span class="casio-caret"></span><span class="opacity-45">${fallback}</span></span>`;
       }
-      return `<span data-slot-id="${inputId}" class="lcd-slot">${renderMathHTML(v)}</span>`;
+      return `<span data-slot-id="${inputId}" class="lcd-slot ${isAct ? "active-slot" : ""}">${renderVpamSeqHTML(inputId, st, st.root, isAct, "")}</span>`;
     }
     function renderInteractiveLCD() {
+      if (calcPromptState) {
+        const curVar = calcPromptState.vars[calcPromptState.idx];
+        const curVal = calcPromptState.inputStr !== "" ? calcPromptState.inputStr : fmtDec7(casioVars[curVar] ?? 0);
+        lcdModeLabel.textContent = "CALC";
+        lcdExpr.innerHTML = `<div class="flex items-center justify-between w-full text-[15px]"><span>${curVar}?</span><span class="text-[11px] opacity-65">Nhập rồi bấm =</span></div>`;
+        lcdResult.innerHTML = `<span>${renderMathHTML(curVal)}<span class="casio-caret"></span></span>`;
+        return;
+      }
+      if (solvePromptState) {
+        const curVal = solvePromptState.inputStr !== "" ? solvePromptState.inputStr : fmtDec7(casioVars.x ?? 0);
+        lcdModeLabel.textContent = "SOLVE";
+        lcdExpr.innerHTML = `<div class="flex items-center justify-between w-full text-[14px]"><span>Solve for x (x₀):</span><span class="text-[11px] opacity-65">Bấm =</span></div>`;
+        lcdResult.innerHTML = `<span>${renderMathHTML(curVal)}<span class="casio-caret"></span></span>`;
+        return;
+      }
       if (activeSolverMode === "calc") {
         lcdExpr.innerHTML = lcdSlotHTML("calc-expr", "0");
       } else if (activeSolverMode === "derivative") {
-        lcdExpr.innerHTML = `<span class="math-frac"><span class="num">d</span><span class="den">dx</span></span>(${lcdSlotHTML("deriv-expr")})<sub class="ml-0.5">|x=${lcdSlotHTML("deriv-x0")}</sub>`;
+        const nVal = (document.getElementById("deriv-n")?.value || "1").trim();
+        const showExp = nVal !== "1";
+        const nSlot = lcdSlotHTML("deriv-n", "1");
+        const dTop = showExp ? `d<sup>${nSlot}</sup>` : `d<sup class="opacity-70">${nSlot}</sup>`;
+        const dBot = showExp ? `dx<sup>${nVal}</sup>` : `dx`;
+        lcdExpr.innerHTML = `<span class="math-frac"><span class="num">${dTop}</span><span class="den">${dBot}</span></span>(${lcdSlotHTML("deriv-expr")})<sub class="ml-0.5">|x=${lcdSlotHTML("deriv-x0", "tùy chọn")}</sub>`;
       } else if (activeSolverMode === "integral") {
         if (intKind === "indef") {
           lcdExpr.innerHTML = `<span class="math-int"><span class="math-int-sym">∫</span></span>(${lcdSlotHTML("int-expr")}) dx`;
@@ -2602,6 +3333,23 @@
       } else if (activeSolverMode === "sigma") {
         lcdExpr.innerHTML = `<span class="math-sum"><span class="math-sum-lim">${lcdSlotHTML("sig-b")}</span><span class="math-sum-sym">∑</span><span class="math-sum-lim">x=${lcdSlotHTML("sig-a")}</span></span>(${lcdSlotHTML("sig-expr")})`;
       }
+      // Bind direct click on nested VPAM 2D slots (e.g., index of nroot vs inside of nroot, num vs den)
+      lcdExpr.querySelectorAll(".vpam-seq").forEach(seqEl => {
+        seqEl.addEventListener("click", e => {
+          e.stopPropagation();
+          const inpId = seqEl.getAttribute("data-vpam-input");
+          const path = seqEl.getAttribute("data-vpam-path") || "";
+          const el = document.getElementById(inpId);
+          if (!el) return;
+          lastFocusedCasioInput = el;
+          document.querySelectorAll(".casio-target").forEach(x => x.classList.remove("active-casio-cell"));
+          el.classList.add("active-casio-cell");
+          const st = getVpamState(el);
+          st.curSeq = _vpamResolvePath(st.root, path);
+          st.idx = st.curSeq.length;
+          renderInteractiveLCD();
+        });
+      });
       lcdExpr.querySelectorAll(".lcd-slot").forEach(slot => {
         slot.addEventListener("click", e => {
           e.stopPropagation();
@@ -2630,7 +3378,7 @@
     }
     function getModeSlots(mode) {
       if (mode === "calc") return ["calc-expr"];
-      if (mode === "derivative") return ["deriv-expr", "deriv-x0"];
+      if (mode === "derivative") return ["deriv-n", "deriv-expr", "deriv-x0"];
       if (mode === "integral") return intKind === "def" ? ["int-expr", "int-a", "int-b"] : ["int-expr"];
       if (mode === "limit") return ["lim-expr", "lim-a"];
       if (mode === "sigma") return ["sig-expr", "sig-a", "sig-b"];
@@ -3539,6 +4287,105 @@
       return true;
     }
 
+    function _subCasioVars(expr, varMap = casioVars) {
+      let s = String(expr || "");
+      const keys = ["A","B","C","D","E","F","M","y","x"];
+      for (const v of keys) {
+        const val = Number.isFinite(varMap[v]) ? varMap[v] : 0;
+        const rep = `(${val})`;
+        s = s.replace(new RegExp(`(?<![a-zA-Z0-9_])${v}(?![a-zA-Z0-9_(])`, "g"), rep);
+      }
+      return s;
+    }
+    function _detectCalcVars(expr) {
+      const found = [];
+      const order = ["x","y","A","B","C","D","E","F","M"];
+      for (const v of order) {
+        if (new RegExp(`(?<![a-zA-Z0-9_])${v}(?![a-zA-Z0-9_(])`).test(expr)) found.push(v);
+      }
+      return found;
+    }
+    function _fmtCalcDisplayVal(val) {
+      if (!Number.isFinite(val)) return "Math ERROR";
+      if (calcFormatMode === "Fix2") return val.toFixed(2);
+      if (calcFormatMode === "Fix4") return val.toFixed(4);
+      if (calcFormatMode === "Sci") return val.toExponential(4).replace("e+", "×10^").replace("e", "×10^");
+      return fmtNum(val);
+    }
+    function evalCompWithVars(raw, varMap = casioVars) {
+      const subbed = _subCasioVars(raw, varMap);
+      const fn = compileExpression(subbed);
+      if (!fn) return NaN;
+      return fn(varMap.x || 0);
+    }
+    function runCalcEvaluate(raw, varMap = casioVars, label = "CALC") {
+      const val = evalCompWithVars(raw, varMap);
+      if (!Number.isFinite(val)) {
+        showSolverOutput(label, "", "Math ERROR", "Không xác định", `<span class="text-rose-600">Phép tính vượt miền xác định (chia cho 0 hoặc căn âm).</span>`, []);
+        return NaN;
+      }
+      lastAnsValue = val;
+      const valHtml = _fmtCalcDisplayVal(val);
+      const usedVars = _detectCalcVars(raw);
+      const subStep = usedVars.length
+        ? [{ head: "Thay giá trị biến nhớ", body: `<div class="math-display">${usedVars.map(v => `${v} = <strong>${fmtNum(varMap[v] ?? 0)}</strong>`).join(" &nbsp;·&nbsp; ")}</div>` }]
+        : [];
+      showSolverOutput(label, "", `= ${valHtml}`, label === "CALC" ? "Tính giá trị biểu thức (CALC)" : "Kết quả biểu thức (COMP)", `<div class="math-display text-2xl font-extrabold text-blue-700">= ${valHtml}</div>`, [
+        { head: "Biểu thức cần tính", body: `<span class="math-display">${renderMathHTML(raw)}</span> (Đơn vị góc: <strong>${angleUnit}</strong>)` },
+        ...subStep,
+        { head: "Giá trị chính xác (S⇔D đổi dạng)", body: `<span class="math-display font-bold text-blue-700">= ${valHtml}</span> <span class="text-xs text-slate-500 ml-1">(≈ ${fmtDec7(val)})</span>` }
+      ]);
+      return val;
+    }
+    function runCasioSolveForX(raw, xGuess = 0) {
+      let expr = raw;
+      if (raw.includes("=")) {
+        const parts = raw.split("=");
+        expr = `(${parts[0]}) - (${parts.slice(1).join("=")})`;
+      }
+      const subOther = _subCasioVars(expr, { ...casioVars, x: NaN }).replace(/\(NaN\)/g, "x");
+      const fn = compileExpression(subOther);
+      if (!fn) {
+        showSolverOutput("SOLVE", "", "Syntax ERROR", "Giải phương trình (SOLVE)", `<span class="text-rose-600">Phương trình chưa hợp lệ.</span>`, []);
+        return;
+      }
+      function newtonFrom(x0) {
+        let x = x0;
+        for (let iter = 0; iter < 80; iter++) {
+          const fx = fn(x);
+          if (!Number.isFinite(fx)) return null;
+          if (Math.abs(fx) < 1e-11) return x;
+          const h = Math.max(1e-7, Math.abs(x) * 1e-6);
+          const dfx = (fn(x + h) - fn(x - h)) / (2 * h);
+          if (!Number.isFinite(dfx) || Math.abs(dfx) < 1e-13) return null;
+          const step = fx / dfx;
+          x -= step;
+          if (!Number.isFinite(x) || Math.abs(x) > 1e12) return null;
+          if (Math.abs(step) < 1e-12 && Math.abs(fn(x)) < 1e-8) return x;
+        }
+        return Math.abs(fn(x)) < 1e-6 ? x : null;
+      }
+      let root = newtonFrom(xGuess);
+      if (root === null) {
+        for (const s of [0, 1, -1, 2, -2, 0.5, -0.5, 5, -5, 10, -10]) {
+          root = newtonFrom(s);
+          if (root !== null) break;
+        }
+      }
+      if (root === null) {
+        showSolverOutput("SOLVE", "", "Can't Solve", "Giải phương trình (SOLVE)", `<span class="text-rose-600">Không tìm thấy nghiệm thực gần x₀ = ${fmtNum(xGuess)}. Hãy thử giá trị khởi đầu khác.</span>`, []);
+        return;
+      }
+      if (Math.abs(root) < 1e-11) root = 0;
+      casioVars.x = root;
+      lastAnsValue = root;
+      const lr = fn(root);
+      const rootHtml = fmtNum(root);
+      showSolverOutput("SOLVE", "", `x = ${rootHtml}`, "Giải phương trình SHIFT + CALC (SOLVE)", `<div class="space-y-1"><div class="math-display text-2xl font-extrabold text-blue-700">x = ${rootHtml}</div><div class="text-xs font-mono-math text-slate-500">L − R = ${Math.abs(lr) < 1e-9 ? "0" : lr.toExponential(2)} · Đã lưu vào biến x</div></div>`, [
+        { head: "Phương trình cần giải", body: `<div class="math-display">${renderMathHTML(raw.includes("=") ? raw : raw + " = 0")}</div>` },
+        { head: "Tìm nghiệm bằng phương pháp lặp Newton–Raphson", body: `Khởi tạo từ x₀ = <strong>${fmtNum(xGuess)}</strong>, hội tụ về nghiệm <strong>x = ${rootHtml}</strong> (sai số |L − R| = ${Math.abs(lr) < 1e-9 ? "0" : Math.abs(lr).toExponential(2)}).` }
+      ]);
+    }
     function solveCalc() {
       const raw = document.getElementById("calc-expr").value.trim(), mHtml = renderMathHTML(raw);
       if (!raw) return;
@@ -3561,14 +4408,7 @@
         }
       }
       if (raw.includes("=") && _solveDirectEquationInCalc(raw)) return;
-      const fn = compileExpression(raw);
-      if (!fn) { showSolverOutput("COMP", mHtml, "Syntax ERROR", "Lỗi cú pháp", `<span class="text-rose-600">Biểu thức chưa hợp lệ.</span>`, []); return; }
-      const val = fn(0); lastAnsValue = val; const outHtml = fmtNum(val);
-      showSolverOutput("COMP", mHtml, `= ${outHtml}`, "Kết quả biểu thức", `<div class="math-display text-2xl font-extrabold text-blue-700">= ${outHtml}</div>`, [
-        { head:"Biểu thức cần tính", body:`<span class="math-display">${mHtml}</span> (Đơn vị góc: <strong>${angleUnit}</strong>)` },
-        { head:"Giá trị chính xác (dạng Gốc)", body:`<span class="math-display font-bold text-blue-700">= ${outHtml}</span>` },
-        { head:"Giá trị xấp xỉ thập phân (7 chữ số)", body:`≈ <strong>${fmtDec7(val)}</strong> (Bấm <strong>S⇔D</strong> để chuyển đổi nhanh)` }
-      ]);
+      runCalcEvaluate(raw, casioVars, "COMP");
     }
 
     const polyDefaults = { 2: [1, -4, 1], 3: [1, -3, 0, 2], 4: [1, 0, -5, 0, 4] };
@@ -3799,21 +4639,314 @@
       return { formulaHtml, steps: dSteps };
     }
 
+    let derivOrder = 1;
+    function _nthDerivNumeric(fn, x0, n) {
+      if (n === 1) { const h = 1e-5; return (fn(x0 + h) - fn(x0 - h)) / (2 * h); }
+      if (n === 2) { const h = 1e-4; return (fn(x0 + h) - 2 * fn(x0) + fn(x0 - h)) / (h * h); }
+      // Central finite difference for n = 3, 4, 5
+      const h = n === 3 ? 2e-3 : (n === 4 ? 1.5e-2 : 4e-2);
+      const binom = (k, m) => { let r = 1; for (let i = 1; i <= m; i++) r = r * (k - i + 1) / i; return r; };
+      let s = 0;
+      for (let k = 0; k <= n; k++) {
+        const sgn = k % 2 === 0 ? 1 : -1;
+        s += sgn * binom(n, k) * fn(x0 + (n / 2 - k) * h);
+      }
+      return s / Math.pow(h, n);
+    }
+    function _parseLinearArg(inner) {
+      // Parses a*x + b from inner string (e.g. "x", "2*x", "2x+1", "-3x-5")
+      const s = inner.replace(/\s+/g, "").replace(/^\((.*)\)$/, "$1");
+      if (s === "x") return { a: 1, b: 0 };
+      if (s === "-x") return { a: -1, b: 0 };
+      let m = s.match(/^([+-]?\d*\.?\d+)\*?x([+-]\d*\.?\d+)?$/);
+      if (m) return { a: parseFloat(m[1]), b: m[2] ? parseFloat(m[2]) : 0 };
+      m = s.match(/^([+-]?)x([+-]\d*\.?\d+)?$/);
+      if (m) return { a: m[1] === "-" ? -1 : 1, b: m[2] ? parseFloat(m[2]) : 0 };
+      return null;
+    }
+    function _fmtPowText(base, n) {
+      if (n === 0) return "";
+      if (n === 1) return base;
+      return `${base}<sup>${n}</sup>`;
+    }
+    function _symbolicNthTerm(termRaw, n) {
+      // Exact Calculus I closed-form nth derivative for elementary terms (ANY n >= 1!)
+      let s = termRaw.replace(/\s+/g, "");
+      let coef = 1;
+      if (s.startsWith("+")) s = s.slice(1);
+      if (s.startsWith("-")) { coef = -1; s = s.slice(1); }
+      const cm = s.match(/^(\d+(?:\.\d+)?)\*(.+)$/);
+      if (cm) { coef *= parseFloat(cm[1]); s = cm[2]; }
+      else {
+        const cm2 = s.match(/^(\d+(?:\.\d+)?)([a-zA-Z(].*)$/);
+        if (cm2) { coef *= parseFloat(cm2[1]); s = cm2[2]; }
+      }
+      // 1. Constant
+      if (/^\d+(?:\.\d+)?$/.test(s)) {
+        return { html: "0", evalAt: () => 0, rule: "Đạo hàm hằng số = 0" };
+      }
+      // 2. Power x^k or x
+      if (s === "x" || /^x\^\(?([+-]?\d+(?:\.\d+)?)\)?$/.test(s)) {
+        const k = s === "x" ? 1 : parseFloat(s.match(/^x\^\(?([+-]?\d+(?:\.\d+)?)\)?$/)[1]);
+        if (Number.isInteger(k) && k >= 0 && n > k) {
+          return { html: "0", evalAt: () => 0, rule: `(x<sup>${k}</sup>)<sup>(${n})</sup> = 0 (vì n = ${n} > ${k})` };
+        }
+        let mult = coef;
+        let overflow = false;
+        for (let i = 0; i < n; i++) {
+          mult *= (k - i);
+          if (!Number.isFinite(mult) || Math.abs(mult) > 1e15) { overflow = true; break; }
+        }
+        const rem = k - n;
+        const cStr = overflow
+          ? `${coef === 1 ? "" : fmtNum(coef) + "·"}${Number.isInteger(k) && k >= 0 ? `${k}!` : `${fmtNum(k)}···(${fmtNum(k - n + 1)})`}`
+          : fmtNum(mult);
+        const xPart = rem === 0 ? "" : (rem === 1 ? "x" : `x<sup>${fmtNum(rem)}</sup>`);
+        const html = (cStr === "1" && xPart) ? xPart : (cStr === "−1" && xPart ? `−${xPart}` : `${cStr}${xPart}`);
+        return {
+          html,
+          evalAt: x => {
+            let p = coef;
+            for (let i = 0; i < n; i++) p *= (k - i);
+            return p * Math.pow(x, k - n);
+          },
+          rule: `(x<sup>k</sup>)<sup>(n)</sup> = k(k−1)···(k−n+1)·x<sup>k−n</sup>`
+        };
+      }
+      // 3. sin(ax+b) or cos(ax+b)
+      let m = s.match(/^(sin|cos)\(([^()]+)\)$/);
+      if (m) {
+        const kind = m[1], lin = _parseLinearArg(m[2]);
+        if (lin) {
+          const { a, b } = lin;
+          const phase = ((n % 4) + 4) % 4;
+          const trigMap = kind === "sin"
+            ? [{ fn: "sin", sgn: 1 }, { fn: "cos", sgn: 1 }, { fn: "sin", sgn: -1 }, { fn: "cos", sgn: -1 }]
+            : [{ fn: "cos", sgn: 1 }, { fn: "sin", sgn: -1 }, { fn: "cos", sgn: -1 }, { fn: "sin", sgn: 1 }];
+          const pick = trigMap[phase];
+          const aPowVal = Math.pow(a, n);
+          const tot = coef * pick.sgn * aPowVal;
+          const argStr = renderMathHTML(m[2]);
+          const prefix = (Math.abs(aPowVal) > 1e12 || !Number.isFinite(aPowVal))
+            ? `${coef * pick.sgn < 0 ? "−" : ""}${Math.abs(coef) === 1 ? "" : fmtNum(Math.abs(coef)) + "·"}${_fmtPowText(a < 0 ? `(${fmtNum(a)})` : fmtNum(a), n)}·`
+            : (Math.abs(tot - 1) < 1e-12 ? "" : (Math.abs(tot + 1) < 1e-12 ? "−" : `${fmtNum(tot)}·`));
+          return {
+            html: `${prefix}${pick.fn}(${argStr})`,
+            evalAt: x => coef * Math.pow(a, n) * (kind === "sin" ? Math.sin(a * x + b + n * Math.PI / 2) : Math.cos(a * x + b + n * Math.PI / 2)),
+            rule: `(${kind}(ax+b))<sup>(n)</sup> = a<sup>n</sup>·${kind}(ax+b + nπ/2)`
+          };
+        }
+      }
+      // 4. exp(ax+b) or e^(ax+b)
+      m = s.match(/^(?:exp\(([^()]+)\)|e\^\(?([^()]+)\)?)$/);
+      if (m) {
+        const rawArg = m[1] || m[2];
+        const lin = _parseLinearArg(rawArg);
+        if (lin) {
+          const { a, b } = lin;
+          const aPow = Math.pow(a, n);
+          const tot = coef * aPow;
+          const argHtml = renderMathHTML(rawArg);
+          const pref = (Math.abs(aPow) > 1e12 || !Number.isFinite(aPow))
+            ? `${coef === 1 ? "" : fmtNum(coef) + "·"}${_fmtPowText(a < 0 ? `(${fmtNum(a)})` : fmtNum(a), n)}·`
+            : (Math.abs(tot - 1) < 1e-12 ? "" : (Math.abs(tot + 1) < 1e-12 ? "−" : `${fmtNum(tot)}·`));
+          return {
+            html: `${pref}e<sup>${argHtml}</sup>`,
+            evalAt: x => coef * Math.pow(a, n) * Math.exp(a * x + b),
+            rule: `(e<sup>ax+b</sup>)<sup>(n)</sup> = a<sup>n</sup>·e<sup>ax+b</sup>`
+          };
+        }
+      }
+      // 5. ln(ax+b)
+      m = s.match(/^ln\(([^()]+)\)$/);
+      if (m) {
+        const lin = _parseLinearArg(m[1]);
+        if (lin) {
+          const { a, b } = lin;
+          const sgn = ((n - 1) % 2 === 0 ? 1 : -1) * (coef >= 0 ? 1 : -1);
+          const factStr = n <= 12 ? fmtNum(_fact(n - 1)) : `(${n - 1})!`;
+          const aStr = a === 1 ? "" : (n <= 8 ? `·${fmtNum(Math.pow(a, n))}` : `·${a < 0 ? `(${fmtNum(a)})` : fmtNum(a)}<sup>${n}</sup>`);
+          const cAbs = Math.abs(coef) === 1 ? "" : `${fmtNum(Math.abs(coef))}·`;
+          const numStr = `${sgn < 0 ? "−" : ""}${cAbs}${factStr}${aStr}`;
+          const denStr = n === 1 ? `(${renderMathHTML(m[1])})` : `(${renderMathHTML(m[1])})<sup>${n}</sup>`;
+          return {
+            html: `<span class="math-frac"><span class="num">${numStr}</span><span class="den">${denStr}</span></span>`,
+            evalAt: x => coef * Math.pow(-1, n - 1) * _fact(n - 1) * Math.pow(a, n) / Math.pow(a * x + b, n),
+            rule: `(ln(ax+b))<sup>(n)</sup> = (−1)<sup>n−1</sup>·(n−1)!·a<sup>n</sup> / (ax+b)<sup>n</sup>`
+          };
+        }
+      }
+      // 6. 1/(ax+b) or k/(ax+b)
+      m = s.match(/^\(?(\d+(?:\.\d+)?)\)?\/\(?([^()]+)\)?$/);
+      if (m) {
+        const lin = _parseLinearArg(m[2]);
+        if (lin) {
+          const { a, b } = lin;
+          const kNum = coef * parseFloat(m[1]);
+          const sgn = (n % 2 === 0 ? 1 : -1) * (kNum >= 0 ? 1 : -1);
+          const factStr = n <= 12 ? fmtNum(_fact(n)) : `${n}!`;
+          const aStr = a === 1 ? "" : (n <= 8 ? `·${fmtNum(Math.pow(a, n))}` : `·${a < 0 ? `(${fmtNum(a)})` : fmtNum(a)}<sup>${n}</sup>`);
+          const cAbs = Math.abs(kNum) === 1 ? "" : `${fmtNum(Math.abs(kNum))}·`;
+          const numStr = `${sgn < 0 ? "−" : ""}${cAbs}${factStr}${aStr}`;
+          const denStr = `(${renderMathHTML(m[2])})<sup>${n + 1}</sup>`;
+          return {
+            html: `<span class="math-frac"><span class="num">${numStr}</span><span class="den">${denStr}</span></span>`,
+            evalAt: x => kNum * Math.pow(-1, n) * _fact(n) * Math.pow(a, n) / Math.pow(a * x + b, n + 1),
+            rule: `(1/(ax+b))<sup>(n)</sup> = (−1)<sup>n</sup>·n!·a<sup>n</sup> / (ax+b)<sup>n+1</sup>`
+          };
+        }
+      }
+      // 7. x * exp(ax) — Leibniz formula: a^(n-1)*(a*x + n)*e^(a*x)
+      m = s.match(/^x\*(?:exp\(([^()]+)\)|e\^\(?([^()]+)\)?)$/);
+      if (m) {
+        const rawArg = m[1] || m[2];
+        const lin = _parseLinearArg(rawArg);
+        if (lin && lin.b === 0) {
+          const a = lin.a;
+          const aP = Math.pow(a, n - 1);
+          const pref = (Math.abs(aP) > 1e12 || !Number.isFinite(aP))
+            ? `${coef === 1 ? "" : fmtNum(coef) + "·"}${_fmtPowText(fmtNum(a), n - 1)}·`
+            : (Math.abs(coef * aP - 1) < 1e-12 ? "" : `${fmtNum(coef * aP)}·`);
+          const linPart = a === 1 ? `(x + ${n})` : `(${fmtNum(a)}x + ${n})`;
+          return {
+            html: `${pref}${linPart}·e<sup>${renderMathHTML(rawArg)}</sup>`,
+            evalAt: x => coef * Math.pow(a, n - 1) * (a * x + n) * Math.exp(a * x),
+            rule: `Công thức Leibniz: (x·e<sup>ax</sup>)<sup>(n)</sup> = a<sup>n−1</sup>(ax + n)e<sup>ax</sup>`
+          };
+        }
+      }
+      return null;
+    }
+    function _splitTopLevelSum(expr) {
+      const terms = [];
+      let depth = 0, start = 0;
+      const s = expr.replace(/\s+/g, "");
+      for (let i = 0; i < s.length; i++) {
+        const ch = s[i];
+        if (ch === "(") depth++;
+        else if (ch === ")") depth--;
+        else if (depth === 0 && i > 0 && (ch === "+" || ch === "-") && !/[eE^*/(]/.test(s[i - 1])) {
+          terms.push(s.slice(start, i));
+          start = i;
+        }
+      }
+      terms.push(s.slice(start));
+      return terms.filter(Boolean);
+    }
+    function _symbolicNthExpr(raw, n) {
+      const terms = _splitTopLevelSum(raw);
+      if (!terms.length) return null;
+      const parsed = [];
+      for (const t of terms) {
+        const r = _symbolicNthTerm(t, n);
+        if (!r) return null;
+        parsed.push(r);
+      }
+      const nonZero = parsed.filter(p => p.html !== "0");
+      const html = nonZero.length === 0
+        ? "0"
+        : nonZero.map((p, idx) => {
+            const clean = p.html.replace(/^-/, "−");
+            if (idx === 0) return clean;
+            if (clean.startsWith("−")) return ` − ${clean.slice(1)}`;
+            return ` + ${clean}`;
+          }).join("");
+      const rules = [...new Set(parsed.map(p => p.rule))];
+      return {
+        html,
+        rules,
+        evalAt: x => parsed.reduce((acc, p) => acc + p.evalAt(x), 0)
+      };
+    }
+
     function solveDerivative() {
-      const raw=document.getElementById("deriv-expr").value, x0=parseFloat(document.getElementById("deriv-x0").value)||0, fn=compileExpression(raw);
-      if (!fn) { showSolverOutput("d/dx", "", "Syntax ERROR", "Đạo hàm d/dx", `<span class="text-rose-600">Biểu thức chưa hợp lệ.</span>`, []); return; }
-      const h=1e-5, y0=fn(x0), slope=(fn(x0+h)-fn(x0-h))/(2*h), sHtml=fmtNum(slope); lastAnsValue = slope;
-      const d2Val = (fn(x0+h) - 2*y0 + fn(x0-h)) / (h*h);
-      const d2Html = Number.isFinite(d2Val) ? fmtNum(d2Val) : "—";
-      const bTan = y0 - slope * x0, symD = symbolicDerivativeDetailed(raw);
-      const ansHtml = `<div class="space-y-1">${symD ? `<div class="math-display text-lg font-bold text-indigo-700">f'(x) = ${symD.formulaHtml}</div>` : ""}<div class="math-display text-2xl font-extrabold text-blue-700">f'(${fmtNum(x0)}) = ${sHtml}</div><div class="text-xs text-slate-600 font-semibold">Đạo hàm cấp 2: <span class="math-display text-violet-700">f''(${fmtNum(x0)}) = ${d2Html}</span></div></div>`;
+      const raw = (document.getElementById("deriv-expr").value || "").trim();
+      const nRaw = (document.getElementById("deriv-n")?.value || String(derivOrder || 1)).trim();
+      const x0Raw = (document.getElementById("deriv-x0").value || "").trim();
+      const nValNum = evalCompWithVars(nRaw, casioVars);
+      const n = (Number.isFinite(nValNum) && nValNum >= 1) ? Math.round(nValNum) : 1;
+      derivOrder = n;
+      const hasX0 = x0Raw !== "";
+      const x0 = hasX0 ? evalCompWithVars(x0Raw, casioVars) : NaN;
+      const fn = compileExpression(raw);
+      if (!fn) { showSolverOutput("dⁿ/dxⁿ", "", "Syntax ERROR", "Đạo hàm cấp n", `<span class="text-rose-600">Biểu thức chưa hợp lệ.</span>`, []); return; }
+      if (hasX0 && !Number.isFinite(x0)) { showSolverOutput("dⁿ/dxⁿ", "", "Syntax ERROR", "Đạo hàm cấp n", `<span class="text-rose-600">Giá trị x₀ chưa hợp lệ.</span>`, []); return; }
+
+      const ordLbl = n === 1 ? "f'" : (n === 2 ? "f''" : (n === 3 ? "f′′′" : `f<sup>(${n})</sup>`));
+
+      // 1. Try exact Calculus I closed-form nth derivative (works for ANY n: 1, 2, 10, 50, 100...)
+      const exactN = _symbolicNthExpr(raw, n);
+      // 2. Also check polynomial chain for small n <= 8 so we can show intermediate steps f' -> f'' -> ...
+      const polyC = _extractPolyCoefs(raw, 10);
+      let symChain = [];
+      if (polyC && n <= 8) {
+        let curPoly = polyC.slice();
+        for (let k = 1; k <= n; k++) {
+          const d = curPoly.length - 1;
+          const next = [];
+          for (let i = 0; i < d; i++) next.push(curPoly[i] * (d - i));
+          curPoly = next.length ? next : [0];
+          symChain.push({ k, html: _formatPolyHTML(curPoly), val: hasX0 ? _polyEvalR(curPoly, x0) : NaN });
+        }
+      }
+      const symD1 = n === 1 ? symbolicDerivativeDetailed(raw) : null;
+
+      let formulaHtml = exactN ? exactN.html : (symChain.length ? symChain[symChain.length - 1].html : (symD1 ? symD1.formulaHtml : ""));
+      let valN = NaN;
+      if (hasX0) {
+        if (exactN) valN = exactN.evalAt(x0);
+        else if (symChain.length) valN = symChain[symChain.length - 1].val;
+        else if (n <= 8) valN = _nthDerivNumeric(fn, x0, n);
+      }
+      const valNHtml = Number.isFinite(valN) ? fmtNum(valN) : "—";
+      if (Number.isFinite(valN)) lastAnsValue = valN;
+
       const steps = [
-        { head:"Hàm số & điểm cần tính đạo hàm", body:`<div class="math-display">f(x) = ${renderMathHTML(raw)} tại x₀ = <strong>${fmtNum(x0)}</strong></div>` }
+        {
+          head: `Xác định hàm số và cấp đạo hàm n = ${n}`,
+          body: `<div class="math-display">f(x) = ${renderMathHTML(raw)} &nbsp; · &nbsp; n = <strong>${n}</strong>${hasX0 ? ` &nbsp; · &nbsp; x₀ = <strong>${fmtNum(x0)}</strong>` : " &nbsp; · &nbsp; (Xuất công thức tổng quát)"}</div>`
+        }
       ];
-      if (symD) steps.push({ head:"Tính đạo hàm f'(x) theo bảng công thức đạo hàm (SGK Toán 11)", body:`<div class="space-y-1">${symD.steps.join("")}</div><div class="math-display mt-1">⇒ f'(x) = <strong>${symD.formulaHtml}</strong></div>` });
-      steps.push({ head:"Thế x₀ vào f'(x), f''(x) và tính tung độ y₀ = f(x₀)", body:`<div class="math-display">• f'(${fmtNum(x0)}) = <strong class="text-blue-700">${sHtml}</strong> &nbsp; ; &nbsp; f''(${fmtNum(x0)}) = <strong class="text-violet-700">${d2Html}</strong> &nbsp; ; &nbsp; y₀ = f(${fmtNum(x0)}) = <strong>${fmtNum(y0)}</strong></div>` });
-      steps.push({ head:"Viết phương trình tiếp tuyến tại M(x₀; y₀)", body:`<div class="math-display">y = f'(x₀)(x − x₀) + y₀ = <strong>${sHtml}x ${bTan>=0?"+":"−"} ${fmtNum(Math.abs(bTan))}</strong></div>` });
-      showSolverOutput("d/dx","",`= ${sHtml}`,"Đạo hàm cấp 1, cấp 2 & Tiếp tuyến", ansHtml, steps);
+      if (symChain.length) {
+        steps.push({
+          head: `Lấy đạo hàm liên tiếp từ cấp 1 đến cấp ${n}`,
+          body: `<div class="space-y-1">${symChain.map(st => {
+            const lb = st.k === 1 ? "f'(x)" : (st.k === 2 ? "f''(x)" : (st.k === 3 ? "f′′′(x)" : `f<sup>(${st.k})</sup>(x)`));
+            return `<div class="math-display">• ${lb} = <strong>${st.html}</strong>${hasX0 ? ` &nbsp; ⇒ &nbsp; tại x₀ = ${fmtNum(x0)}: <strong>${fmtNum(st.val)}</strong>` : ""}</div>`;
+          }).join("")}</div>`
+        });
+      } else if (exactN) {
+        steps.push({
+          head: `Áp dụng công thức đạo hàm cấp ${n} tổng quát (Giải tích I)`,
+          body: `<div class="space-y-1">${exactN.rules.map(r => `<div class="math-display text-xs text-slate-600">• ${r}</div>`).join("")}<div class="math-display mt-1 font-bold text-indigo-700">⇒ ${ordLbl}(x) = ${exactN.html}</div></div>`
+        });
+      } else if (symD1) {
+        steps.push({
+          head: "Tính đạo hàm f'(x) theo bảng công thức đạo hàm (SGK Toán 11)",
+          body: `<div class="space-y-1">${symD1.steps.join("")}</div><div class="math-display mt-1">⇒ f'(x) = <strong>${symD1.formulaHtml}</strong></div>`
+        });
+      } else if (hasX0 && Number.isFinite(valN)) {
+        steps.push({
+          head: `Tính giá trị số đạo hàm cấp ${n} tại x₀ = ${fmtNum(x0)}`,
+          body: `Dùng sai phân hữu hạn bậc cao tại x₀ = ${fmtNum(x0)} thu được <span class="math-display font-bold text-blue-700">${ordLbl}(${fmtNum(x0)}) = ${valNHtml}</span>.`
+        });
+      } else {
+        steps.push({
+          head: `Chưa có công thức rút gọn tự động cho hàm phức hợp ở cấp n = ${n}`,
+          body: `Hãy nhập thêm điểm <strong>x₀</strong> (với n ≤ 8) để máy tính giá trị số, hoặc dùng các hàm sơ cấp chuẩn (đa thức, sin, cos, e<sup>ax</sup>, ln(ax+b), 1/(ax+b), x·e<sup>ax</sup>) cho mọi cấp n bất kỳ.`
+        });
+      }
+
+      if (n === 1 && hasX0 && Number.isFinite(valN)) {
+        const y0 = fn(x0);
+        const bTan = y0 - valN * x0;
+        steps.push({ head: "Phương trình tiếp tuyến tại M(x₀; y₀)", body: `<div class="math-display">y₀ = f(${fmtNum(x0)}) = <strong>${fmtNum(y0)}</strong> &nbsp; ⇒ &nbsp; y = <strong>${valNHtml}x ${bTan >= 0 ? "+" : "−"} ${fmtNum(Math.abs(bTan))}</strong></div>` });
+      }
+
+      const formulaTop = formulaHtml ? `<div class="w-full block"><div class="math-display text-lg font-bold text-indigo-700">${ordLbl}(x) = ${formulaHtml}</div></div>` : "";
+      const valBlock = hasX0 ? `<div class="w-full block"><div class="math-display text-2xl font-extrabold text-blue-700">${ordLbl}(${fmtNum(x0)}) = ${valNHtml}</div></div>` : "";
+      const lcdRes = hasX0 && Number.isFinite(valN) ? `= ${valNHtml}` : (formulaHtml ? `= ${formulaHtml}` : "—");
+      showSolverOutput(n === 1 ? "d/dx" : `d${n}/dx${n}`, "", lcdRes, n === 1 ? "Đạo hàm cấp 1 & Tiếp tuyến" : `Đạo hàm cấp ${n} (Giải tích I)`, `<div class="flex flex-col gap-1.5 items-start w-full">${formulaTop}${valBlock}</div>`, steps);
     }
     function solveIntegral() {
       const raw=document.getElementById("int-expr").value, det=symbolicAntiderivativeDetailed(raw) || _advancedAntiderivativeDetailed(raw), anti=det?det.expr:null;
@@ -3831,8 +4964,65 @@
         ];
         showSolverOutput("∫ NGUYÊN HÀM (+C)", "", anti?"F(x) + C":"Dùng cận", "Nguyên hàm không xác định", ansHtml, steps);
       } else {
-        const a=parseFloat(document.getElementById("int-a").value)||0, b=parseFloat(document.getElementById("int-b").value)||0, fn=compileExpression(raw);
+        const aRaw = (document.getElementById("int-a").value || "0").trim().toLowerCase();
+        const bRaw = (document.getElementById("int-b").value || "1").trim().toLowerCase();
+        const parseBound = s => {
+          if (s === "inf" || s === "+inf" || s === "+∞" || s === "∞") return Infinity;
+          if (s === "-inf" || s === "−∞" || s === "-∞") return -Infinity;
+          const bf = compileExpression(s); return bf ? bf(0) : (parseFloat(s) || 0);
+        };
+        const a = parseBound(aRaw), b = parseBound(bRaw), fn = compileExpression(raw);
         if (!fn) { showSolverOutput("∫ₐᵇ TÍCH PHÂN", "", "Syntax ERROR", "Tích phân xác định", `<span class="text-rose-600">Biểu thức chưa hợp lệ.</span>`, []); return; }
+        const isImproper = !Number.isFinite(a) || !Number.isFinite(b);
+        if (isImproper) {
+          let val = NaN, conv = true;
+          try {
+            if (!Number.isFinite(a) && !Number.isFinite(b) && a < b) {
+              // (-inf, +inf) via x = tan(theta), theta in (-pi/2, pi/2)
+              const g = th => { const c = Math.cos(th); return fn(Math.tan(th)) / (c * c); };
+              const v1 = integrateGL(g, -Math.PI/2 + 1e-4, Math.PI/2 - 1e-4, 60);
+              const v2 = integrateGL(g, -Math.PI/2 + 1e-6, Math.PI/2 - 1e-6, 60);
+              if (!Number.isFinite(v2) || Math.abs(v2) > 1e6 || Math.abs(v2 - v1) > 0.05 * (1 + Math.abs(v2))) conv = false;
+              val = v2;
+            } else if (Number.isFinite(a) && b === Infinity) {
+              // [a, +inf) via x = a + t/(1-t), t in [0, 1)
+              const g = t => fn(a + t / (1 - t)) / Math.pow(1 - t, 2);
+              const v1 = integrateGL(g, 0, 1 - 1e-4, 60);
+              const v2 = integrateGL(g, 0, 1 - 1e-6, 60);
+              if (!Number.isFinite(v2) || Math.abs(v2) > 1e6 || Math.abs(v2 - v1) > 0.05 * (1 + Math.abs(v2))) conv = false;
+              val = v2;
+            } else if (a === -Infinity && Number.isFinite(b)) {
+              // (-inf, b] via x = b - t/(1-t), t in [0, 1)
+              const g = t => fn(b - t / (1 - t)) / Math.pow(1 - t, 2);
+              const v1 = integrateGL(g, 0, 1 - 1e-4, 60);
+              const v2 = integrateGL(g, 0, 1 - 1e-6, 60);
+              if (!Number.isFinite(v2) || Math.abs(v2) > 1e6 || Math.abs(v2 - v1) > 0.05 * (1 + Math.abs(v2))) conv = false;
+              val = v2;
+            } else { val = 0; }
+          } catch (_) { conv = false; }
+          const aLbl = a === -Infinity ? "−∞" : (a === Infinity ? "+∞" : fmtNum(a));
+          const bLbl = b === Infinity ? "+∞" : (b === -Infinity ? "−∞" : fmtNum(b));
+          const resTxt = conv && Number.isFinite(val) ? fmtNum(val) : "Phân kỳ (∞)";
+          if (conv && Number.isFinite(val)) lastAnsValue = val;
+          const impSteps = [
+            { head: "Nhận dạng Tích phân suy rộng loại 1 (Giải tích I)", body: `<div class="math-display">I = ∫<sub>${aLbl}</sub><sup>${bLbl}</sup> (${renderMathHTML(raw)}) dx</div>` },
+            { head: "Định nghĩa giới hạn của tích phân suy rộng", body: b === Infinity && Number.isFinite(a)
+              ? `<div class="math-display">I = lim<sub>B → +∞</sub> ∫<sub>${aLbl}</sub><sup>B</sup> (${renderMathHTML(raw)}) dx</div>`
+              : (a === -Infinity && Number.isFinite(b)
+                ? `<div class="math-display">I = lim<sub>A → −∞</sub> ∫<sub>A</sub><sup>${bLbl}</sup> (${renderMathHTML(raw)}) dx</div>`
+                : `<div class="math-display">I = lim<sub>A → −∞</sub> ∫<sub>A</sub><sup>0</sup> f(x)dx + lim<sub>B → +∞</sub> ∫<sub>0</sub><sup>B</sup> f(x)dx</div>`) }
+          ];
+          if (det) impSteps.push({ head: "Tìm nguyên hàm F(x)", body: `<div class="math-display">F(x) = <strong>${det.html.replace(/\s*\+\s*C$/i, "")}</strong></div>` });
+          impSteps.push({
+            head: conv ? "Kết luận: Tích phân HỘI TỤ" : "Kết luận: Tích phân PHÂN KỲ",
+            body: conv
+              ? `Giới hạn hữu hạn ⇒ tích phân suy rộng <strong>hội tụ</strong> về <strong class="math-display text-blue-700">${resTxt}</strong> (≈ ${fmtDec7(val)}).`
+              : `Giới hạn tiến ra vô cực (không hữu hạn) ⇒ tích phân suy rộng <strong>phân kỳ</strong>.`
+          });
+          showSolverOutput("∫ SUY RỘNG (±∞)", "", conv ? `= ${resTxt}` : "Phân kỳ", "Tích phân suy rộng loại 1",
+            `<div class="math-display text-2xl font-extrabold ${conv ? "text-blue-700" : "text-rose-600"}">${conv ? `= ${resTxt}` : "Phân kỳ (Không hội tụ)"}</div>`, impSteps);
+          return;
+        }
         const val = integrateGL(fn, a, b, 50); lastAnsValue = val; const aHtml = fmtNum(val);
         const steps = [
           { head:"Xác định hàm dưới dấu tích phân & hai cận", body:`<div class="math-display">I = ∫<sub>${fmtNum(a)}</sub><sup>${fmtNum(b)}</sup> (${renderMathHTML(raw)}) dx &nbsp; (cận dưới a = <strong>${fmtNum(a)}</strong>, cận trên b = <strong>${fmtNum(b)}</strong>)</div>` }
@@ -4214,53 +5404,429 @@
       if(map[activeSolverMode]) map[activeSolverMode]();
     }
 
+    function updateHandheldPills() {
+      const ps = document.getElementById("lcd-pill-s");
+      const pa = document.getElementById("lcd-pill-a");
+      const pm = document.getElementById("lcd-pill-m");
+      const psto = document.getElementById("lcd-pill-sto");
+      const pnorm = document.getElementById("lcd-pill-norm");
+      if (ps) ps.className = `casio-status-pill ${shiftActive ? "casio-status-on" : "casio-status-off"}`;
+      if (pa) pa.className = `casio-status-pill ${alphaActive ? "casio-status-on" : "casio-status-off"}`;
+      if (pm) pm.className = `casio-status-pill ${Math.abs(casioVars.M || 0) > 1e-12 ? "casio-status-on" : "casio-status-off"}`;
+      if (psto) psto.className = `casio-status-pill ${stoPending ? "casio-status-on" : "casio-status-off"}`;
+      if (pnorm) pnorm.textContent = calcFormatMode;
+    }
+
+    function openCasioPopup(title, items) {
+      const pop = document.getElementById("casio-lcd-popup");
+      const ttl = document.getElementById("casio-popup-title");
+      const body = document.getElementById("casio-popup-body");
+      if (!pop || !body) return;
+      ttl.textContent = title;
+      body.innerHTML = items.map((it, idx) =>
+        `<button type="button" data-pop-idx="${idx}" class="text-left px-1.5 py-1 rounded border border-neutral-900/30 bg-white/55 hover:bg-neutral-900 hover:text-[#d8e1d5] font-bold leading-tight cursor-pointer truncate">${it.label}</button>`
+      ).join("");
+      pop.classList.remove("hidden");
+      body.querySelectorAll("button").forEach(btn => {
+        btn.addEventListener("click", () => {
+          const i = Number(btn.getAttribute("data-pop-idx"));
+          pop.classList.add("hidden");
+          if (items[i] && items[i].onSelect) items[i].onSelect();
+        });
+      });
+    }
+    function closeCasioPopup() {
+      const pop = document.getElementById("casio-lcd-popup");
+      if (pop) pop.classList.add("hidden");
+    }
+    document.getElementById("btn-close-casio-popup")?.addEventListener("click", closeCasioPopup);
+
+    function openSetupPopup() {
+      openCasioPopup("SET-UP (Cài đặt máy)", [
+        { label: "1: Góc DEG (Độ)", onSelect: () => { angleUnit = "deg"; document.getElementById("btn-angle-unit").textContent = "DEG"; document.getElementById("lcd-pill-ang").textContent = "D"; } },
+        { label: "2: Góc RAD (Radian)", onSelect: () => { angleUnit = "rad"; document.getElementById("btn-angle-unit").textContent = "RAD"; document.getElementById("lcd-pill-ang").textContent = "R"; } },
+        { label: "3: Góc GRA (Grad)", onSelect: () => { angleUnit = "grad"; document.getElementById("btn-angle-unit").textContent = "GRA"; document.getElementById("lcd-pill-ang").textContent = "G"; } },
+        { label: "4: Số Norm (Chuẩn)", onSelect: () => { calcFormatMode = "Norm"; updateHandheldPills(); } },
+        { label: "5: Số Fix 2 (2 lẻ)", onSelect: () => { calcFormatMode = "Fix2"; updateHandheldPills(); } },
+        { label: "6: Số Fix 4 (4 lẻ)", onSelect: () => { calcFormatMode = "Fix4"; updateHandheldPills(); } },
+        { label: "7: Khoa học (Sci)", onSelect: () => { calcFormatMode = "Sci"; updateHandheldPills(); } },
+        { label: "8: Đổi Phân số ⇔ Thập phân", onSelect: () => { toggleExactMode(); updateStatusPills(); } }
+      ]);
+    }
+    function openConstPopup(targetEl) {
+      const consts = [
+        { label: "1: c (Ánh sáng)", val: "299792458" },
+        { label: "2: g (Trọng trường)", val: "9.80665" },
+        { label: "3: G (Hấp dẫn)", val: "6.6743e-11" },
+        { label: "4: h (Planck)", val: "6.62607e-34" },
+        { label: "5: Nₐ (Avogadro)", val: "6.02214e23" },
+        { label: "6: R (Khí lý tưởng)", val: "8.31446" },
+        { label: "7: kB (Boltzmann)", val: "1.38065e-23" },
+        { label: "8: ε₀ (Điện môi)", val: "8.85419e-12" }
+      ];
+      openCasioPopup("CONST (Hằng số khoa học)", consts.map(c => ({
+        label: c.label,
+        onSelect: () => { if (targetEl) { vpamInsertToken(targetEl, c.val); renderInteractiveLCD(); } }
+      })));
+    }
+    function openConvPopup() {
+      const cur = Number.isFinite(lastAnsValue) ? lastAnsValue : 0;
+      const runConv = (name, res) => {
+        lastAnsValue = res;
+        showSolverOutput("CONV", "", `= ${fmtNum(res)}`, `Đổi đơn vị (${name})`, `<div class="math-display text-2xl font-extrabold text-blue-700">${fmtNum(res)}</div>`, [
+          { head: name, body: `Chuyển đổi từ <strong>${fmtNum(cur)}</strong> thu được <strong>${fmtNum(res)}</strong>.` }
+        ]);
+      };
+      openCasioPopup(`CONV (Đổi từ Ans = ${fmtDec7(cur)})`, [
+        { label: "1: °C → °F", onSelect: () => runConv("°C → °F", cur * 9 / 5 + 32) },
+        { label: "2: °F → °C", onSelect: () => runConv("°F → °C", (cur - 32) * 5 / 9) },
+        { label: "3: km → mile", onSelect: () => runConv("km → mile", cur * 0.621371) },
+        { label: "4: rad → độ (°)", onSelect: () => runConv("rad → độ", cur * 180 / Math.PI) },
+        { label: "5: độ (°) → rad", onSelect: () => runConv("độ → rad", cur * Math.PI / 180) },
+        { label: "6: atm → Pa", onSelect: () => runConv("atm → Pa", cur * 101325) }
+      ]);
+    }
+    function openResetPopup() {
+      openCasioPopup("RESET (Khởi tạo lại)", [
+        { label: "1: Cài đặt mặc định", onSelect: () => { angleUnit = "rad"; calcFormatMode = "Norm"; document.getElementById("btn-angle-unit").textContent = "RAD"; document.getElementById("lcd-pill-ang").textContent = "R"; updateHandheldPills(); lcdResult.innerHTML = "Reset Setup OK"; } },
+        { label: "2: Xóa biến A–F, x, y, M", onSelect: () => { Object.keys(casioVars).forEach(k => casioVars[k] = 0); lastAnsValue = 0; updateHandheldPills(); lcdResult.innerHTML = "Memory Cleared"; } },
+        { label: "3: Khởi tạo tất cả", onSelect: () => { Object.keys(casioVars).forEach(k => casioVars[k] = 0); lastAnsValue = 0; angleUnit = "rad"; calcFormatMode = "Norm"; const ce = document.getElementById("calc-expr"); if (ce) vpamInsertToken(ce, "AC"); updateHandheldPills(); switchSolverMode("calc"); lcdResult.innerHTML = "Reset All OK"; } },
+        { label: "AC: Hủy bỏ", onSelect: () => {} }
+      ]);
+    }
+    function openRclPopup(targetEl) {
+      const keys = ["A", "B", "C", "D", "E", "F", "x", "y", "M"];
+      openCasioPopup("RCL (Biến nhớ — chạm để chèn)", keys.map(v => ({
+        label: `${v} = ${fmtDec7(casioVars[v] ?? 0)}`,
+        onSelect: () => { if (targetEl) { vpamInsertToken(targetEl, v); renderInteractiveLCD(); } }
+      })));
+    }
+
     function handleCasioKey(k) {
-      if (k === "SHIFT") { shiftActive = !shiftActive; alphaActive = false; updateStatusPills(); return; }
-      if (k === "ALPHA") { alphaActive = !alphaActive; shiftActive = false; updateStatusPills(); return; }
+      // Wake from OFF state when pressing ON
+      const lcdEl = document.querySelector("#casio-shell-body .mathda-lcd");
+      if (calcPoweredOff) {
+        if (k === "POWER_ON") {
+          calcPoweredOff = false;
+          lcdEl?.classList.remove("calc-powered-off");
+          lcdResult.innerHTML = "0";
+          renderInteractiveLCD();
+        }
+        return;
+      }
+
+      const _KEY_LABEL_MAP = {
+        SOLVE: "=", CALC: "CALC", DEL: "DEL", AC: "AC", POWER_ON: "ON", SHIFT: "SHIFT", ALPHA: "ALPHA",
+        MODE_NEXT: "MENU", MODE_INT_DEF: "∫ₐᵇ", MODE_INT_INDEF: "∫f(x)", MODE_DERIV: "dⁿ/dxⁿ",
+        MODE_LIMIT: "lim", MODE_SIGMA: "∑", MODE_STAT: "OPTN", TOGGLE_SD: "S⇔D",
+        DPAD_LEFT: "◄", DPAD_RIGHT: "►", DPAD_UP: "▲", DPAD_DOWN: "▼",
+        "sqrt(": "√□", "^(": "x^□", "^2": "x²", "logbase(": "log□", "FRAC_TPL": "□/□",
+        "-inf": "−∞", "inf": "+∞", "*10^(": "×10ˣ", ANS: "Ans", RCL: "RCL", ENG: "ENG", M_PLUS: "M+", NEG: "(−)"
+      };
+      pushKeylog(_KEY_LABEL_MAP[k] || k);
+
+      // Close popup on AC or ON
+      const popEl = document.getElementById("casio-lcd-popup");
+      if (popEl && !popEl.classList.contains("hidden")) {
+        if (k === "AC" || k === "POWER_ON") { closeCasioPopup(); return; }
+      }
+      // Early AC handling for non-keep modes (except when SHIFT+AC = OFF)
+      if (k === "AC" && !shiftActive) {
+        const AC_KEEP_MODES = new Set(["quadratic", "inequality", "system2", "stats", "matrix"]);
+        if (!AC_KEEP_MODES.has(activeSolverMode)) {
+          alphaActive = false; stoPending = false;
+          calcPromptState = null; solvePromptState = null;
+          const mgAc = document.getElementById("casio-menu-grid");
+          if (mgAc) mgAc.classList.add("hidden");
+          const ce = document.getElementById("calc-expr");
+          if (ce) vpamInsertToken(ce, "AC");
+          lcdResult.innerHTML = "";
+          updateStatusPills(); updateHandheldPills();
+          if (activeSolverMode !== "calc") switchSolverMode("calc");
+          else renderInteractiveLCD();
+          return;
+        }
+      }
+
+      // 1. MENU overlay navigation
+      const menuEl = document.getElementById("casio-menu-grid");
+      if (menuEl && !menuEl.classList.contains("hidden")) {
+        if (k === "DPAD_RIGHT") { lcdMenuIdx = (lcdMenuIdx + 1) % CASIO_MENU_ITEMS.length; renderCasioMenuGrid(); return; }
+        if (k === "DPAD_LEFT") { lcdMenuIdx = (lcdMenuIdx - 1 + CASIO_MENU_ITEMS.length) % CASIO_MENU_ITEMS.length; renderCasioMenuGrid(); return; }
+        if (k === "DPAD_DOWN") { lcdMenuIdx = (lcdMenuIdx + 4) % CASIO_MENU_ITEMS.length; renderCasioMenuGrid(); return; }
+        if (k === "DPAD_UP") { lcdMenuIdx = (lcdMenuIdx - 4 + CASIO_MENU_ITEMS.length) % CASIO_MENU_ITEMS.length; renderCasioMenuGrid(); return; }
+        if (k === "SOLVE") { menuEl.classList.add("hidden"); switchSolverMode(CASIO_MENU_ITEMS[lcdMenuIdx].id); return; }
+        if (k === "AC" || k === "POWER_ON" || k === "MODE_NEXT") { menuEl.classList.add("hidden"); return; }
+        const byCode = CASIO_MENU_ITEMS.find(it => it.code === k.toUpperCase());
+        if (byCode) { menuEl.classList.add("hidden"); switchSolverMode(byCode.id); return; }
+      }
+
+      // 2. Interactive CALC prompt flow (x?, y?, A?...)
+      if (calcPromptState) {
+        if (k === "AC" || k === "POWER_ON") { calcPromptState = null; renderInteractiveLCD(); return; }
+        if (k === "DEL") { calcPromptState.inputStr = calcPromptState.inputStr.slice(0, -1); renderInteractiveLCD(); return; }
+        if (k === "SOLVE") {
+          const curVar = calcPromptState.vars[calcPromptState.idx];
+          if (calcPromptState.inputStr.trim() !== "") {
+            const vNum = evalCompWithVars(calcPromptState.inputStr, casioVars);
+            if (Number.isFinite(vNum)) casioVars[curVar] = vNum;
+          }
+          calcPromptState.inputStr = "";
+          calcPromptState.idx++;
+          if (calcPromptState.idx >= calcPromptState.vars.length) {
+            const exprRun = calcPromptState.expr;
+            calcPromptState = null;
+            runCalcEvaluate(exprRun, casioVars, "CALC");
+          } else {
+            renderInteractiveLCD();
+          }
+          return;
+        }
+        if (/^[0-9.+-/*()]$/.test(k) || k === "NEG" || k === "pi" || k === "e") {
+          calcPromptState.inputStr += (k === "NEG" ? "-" : k);
+          renderInteractiveLCD();
+        }
+        return;
+      }
+
+      // 3. Interactive SOLVE prompt flow (Solve for x0)
+      if (solvePromptState) {
+        if (k === "AC" || k === "POWER_ON") { solvePromptState = null; renderInteractiveLCD(); return; }
+        if (k === "DEL") { solvePromptState.inputStr = solvePromptState.inputStr.slice(0, -1); renderInteractiveLCD(); return; }
+        if (k === "SOLVE") {
+          const guess = solvePromptState.inputStr.trim() !== "" ? evalCompWithVars(solvePromptState.inputStr, casioVars) : (casioVars.x || 0);
+          const exprRun = solvePromptState.expr;
+          solvePromptState = null;
+          runCasioSolveForX(exprRun, Number.isFinite(guess) ? guess : 0);
+          return;
+        }
+        if (/^[0-9.+-/*()]$/.test(k) || k === "NEG") {
+          solvePromptState.inputStr += (k === "NEG" ? "-" : k);
+          renderInteractiveLCD();
+        }
+        return;
+      }
+
+      // 4. STO pending target key (A..F, x, y, M)
+      if (stoPending) {
+        const stoMap = { NEG: "A", "pi/180*": "B", "logbase(": "C", "sin(": "D", "cos(": "E", "tan(": "F", ")": "x", x: "x", TOGGLE_SD: "y", M_PLUS: "M" };
+        stoPending = false;
+        updateHandheldPills();
+        const varName = stoMap[k];
+        if (varName) {
+          let valToStore = lastAnsValue;
+          const ce = document.getElementById("calc-expr");
+          if (activeSolverMode === "calc" && ce && ce.value.trim()) {
+            const ev = evalCompWithVars(ce.value.trim(), casioVars);
+            if (Number.isFinite(ev)) valToStore = ev;
+          }
+          casioVars[varName] = Number.isFinite(valToStore) ? valToStore : 0;
+          lastAnsValue = casioVars[varName];
+          updateHandheldPills();
+          lcdResult.innerHTML = `<span class="text-sm font-mono-math">Ans → ${varName} = ${fmtNum(casioVars[varName])}</span>`;
+          return;
+        }
+      }
+
+      // 5. SHIFT / ALPHA modifiers
+      if (k === "SHIFT") { shiftActive = !shiftActive; alphaActive = false; updateStatusPills(); updateHandheldPills(); return; }
+      if (k === "ALPHA") { alphaActive = !alphaActive; shiftActive = false; updateStatusPills(); updateHandheldPills(); return; }
+
+      // 6. POWER_ON / OFF
+      if (k === "POWER_ON") {
+        shiftActive = false; alphaActive = false; stoPending = false;
+        closeCasioPopup();
+        const ce = document.getElementById("calc-expr");
+        if (activeSolverMode === "calc" && ce) vpamInsertToken(ce, "AC");
+        lcdResult.innerHTML = "";
+        updateStatusPills(); updateHandheldPills(); renderInteractiveLCD();
+        return;
+      }
+      if (k === "AC" && shiftActive) {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        calcPoweredOff = true;
+        lcdEl?.classList.add("calc-powered-off");
+        return;
+      }
+
+      // 7. SHIFT + MENU -> SET-UP
+      if (k === "MODE_NEXT" && shiftActive) {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        openSetupPopup();
+        return;
+      }
+
+      // 8. CALC / SHIFT+CALC (SOLVE) / ALPHA+CALC (=)
+      if (k === "CALC") {
+        if (alphaActive) {
+          alphaActive = false; updateStatusPills(); updateHandheldPills();
+          const slotsA = getModeSlots(activeSolverMode);
+          const tA = (lastFocusedCasioInput && (!slotsA.length || slotsA.includes(lastFocusedCasioInput.id))) ? lastFocusedCasioInput : document.getElementById(slotsA[0]);
+          if (tA) { vpamInsertToken(tA, "="); renderInteractiveLCD(); }
+          return;
+        }
+        if (shiftActive) {
+          shiftActive = false; updateStatusPills(); updateHandheldPills();
+          const rawS = (document.getElementById("calc-expr")?.value || "").trim();
+          if (!rawS) { lcdResult.innerHTML = "Nhập PT trước"; return; }
+          if (activeSolverMode !== "calc") switchSolverMode("calc");
+          solvePromptState = { expr: rawS, inputStr: "" };
+          renderInteractiveLCD();
+          return;
+        }
+        const rawC = (document.getElementById("calc-expr")?.value || "").trim();
+        if (!rawC) { lcdResult.innerHTML = "Nhập biểu thức"; return; }
+        if (activeSolverMode !== "calc") switchSolverMode("calc");
+        const vars = _detectCalcVars(rawC);
+        if (!vars.length) { runCalcEvaluate(rawC, casioVars, "CALC"); return; }
+        calcPromptState = { expr: rawC, vars, idx: 0, inputStr: "" };
+        renderInteractiveLCD();
+        return;
+      }
+
+      // 9. SOLVE (= button)
       if (k === "SOLVE") {
         if (activeSolverMode === "quadratic" && lcdStepPages.length > 1) return solveQuadratic(true);
         if (activeSolverMode === "system2" && lcdStepPages.length > 1) return solveSystem2(true);
         return triggerActiveSolve();
       }
-      if (k === "TOGGLE_SD") { toggleExactMode(); updateStatusPills(); return; }
+
+      // 10. RCL / SHIFT+RCL (STO)
+      if (k === "RCL") {
+        if (shiftActive) {
+          shiftActive = false; stoPending = true;
+          updateStatusPills(); updateHandheldPills();
+          lcdResult.innerHTML = `<span class="text-xs font-mono-math">Chọn biến (A..F, x, y, M)</span>`;
+          return;
+        }
+        const slotsR = getModeSlots(activeSolverMode);
+        const tR = (lastFocusedCasioInput && (!slotsR.length || slotsR.includes(lastFocusedCasioInput.id))) ? lastFocusedCasioInput : document.getElementById(slotsR[0]);
+        openRclPopup(tR);
+        return;
+      }
+
+      // 11. M+ / SHIFT+M+ (M-) / ALPHA+M+ (M)
+      if (k === "M_PLUS") {
+        if (alphaActive) {
+          alphaActive = false; updateStatusPills(); updateHandheldPills();
+          const slotsM = getModeSlots(activeSolverMode);
+          const tM = (lastFocusedCasioInput && (!slotsM.length || slotsM.includes(lastFocusedCasioInput.id))) ? lastFocusedCasioInput : document.getElementById(slotsM[0]);
+          if (tM) { vpamInsertToken(tM, "M"); renderInteractiveLCD(); }
+          return;
+        }
+        const sign = shiftActive ? -1 : 1;
+        shiftActive = false; updateStatusPills();
+        let delta = lastAnsValue;
+        const ce = document.getElementById("calc-expr");
+        if (activeSolverMode === "calc" && ce && ce.value.trim()) {
+          const ev = evalCompWithVars(ce.value.trim(), casioVars);
+          if (Number.isFinite(ev)) delta = ev;
+        }
+        casioVars.M = (casioVars.M || 0) + sign * (Number.isFinite(delta) ? delta : 0);
+        updateHandheldPills();
+        lcdResult.innerHTML = `<span class="text-sm font-mono-math">M ${sign > 0 ? "+" : "−"} ⇒ M = ${fmtNum(casioVars.M)}</span>`;
+        return;
+      }
+
+      // 12. ENG / ALPHA+ENG (i)
+      if (k === "ENG") {
+        if (alphaActive) {
+          alphaActive = false; updateStatusPills(); updateHandheldPills();
+          switchSolverMode("complex");
+          return;
+        }
+        if (Number.isFinite(lastAnsValue) && lastAnsValue !== 0) {
+          const exp3 = Math.floor(Math.log10(Math.abs(lastAnsValue)) / 3) * 3;
+          const mant = lastAnsValue / Math.pow(10, exp3);
+          lcdResult.innerHTML = `= ${Number(mant.toFixed(6))}×10<sup>${exp3}</sup>`;
+        } else {
+          switchSolverMode("complex");
+        }
+        return;
+      }
+
+      // 13. SHIFT + 7 (CONST), SHIFT + 8 (CONV), SHIFT + 9 (RESET)
+      if (shiftActive && k === "7") {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        const slotsC = getModeSlots(activeSolverMode);
+        const tC = (lastFocusedCasioInput && (!slotsC.length || slotsC.includes(lastFocusedCasioInput.id))) ? lastFocusedCasioInput : document.getElementById(slotsC[0]);
+        openConstPopup(tC);
+        return;
+      }
+      if (shiftActive && k === "8") {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        openConvPopup();
+        return;
+      }
+      if (shiftActive && k === "9") {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        openResetPopup();
+        return;
+      }
+
+      // 14. S⇔D / ALPHA+S⇔D (y)
+      if (k === "TOGGLE_SD") {
+        if (alphaActive) {
+          alphaActive = false; updateStatusPills(); updateHandheldPills();
+          const slotsY = getModeSlots(activeSolverMode);
+          const tY = (lastFocusedCasioInput && (!slotsY.length || slotsY.includes(lastFocusedCasioInput.id))) ? lastFocusedCasioInput : document.getElementById(slotsY[0]);
+          if (tY) { vpamInsertToken(tY, "y"); renderInteractiveLCD(); }
+          return;
+        }
+        toggleExactMode(); updateStatusPills(); return;
+      }
+
+      // 15. Mode shortcuts (including SHIFT + ∫□^□ -> d/dx)
+      if (k === "MODE_INT_DEF" && shiftActive) {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        const dn = document.getElementById("deriv-n");
+        if (dn) { dn.value = "1"; vpamStateMap.delete(dn); }
+        derivOrder = 1;
+        return switchSolverMode("derivative");
+      }
       if (k === "MODE_DERIV") return switchSolverMode("derivative");
-      if (k === "MODE_INT_INDEF") { intKind = "indef"; document.querySelectorAll(".int-kind-btn").forEach(b=>b.className=b.getAttribute("data-intkind")==="indef"?"int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer":"int-kind-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer"); return switchSolverMode("integral"); }
-      if (k === "MODE_INT_DEF") { intKind = "def"; document.querySelectorAll(".int-kind-btn").forEach(b=>b.className=b.getAttribute("data-intkind")==="def"?"int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer":"int-kind-btn py-1 rounded text-[11px] font-medium bg-neutral-800 text-neutral-300 border border-neutral-700 cursor-pointer"); return switchSolverMode("integral"); }
+      if (k === "MODE_INT_INDEF") { intKind = "indef"; document.querySelectorAll(".int-kind-btn").forEach(b=>b.className=b.getAttribute("data-intkind")==="indef"?"int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer":"int-kind-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer"); return switchSolverMode("integral"); }
+      if (k === "MODE_INT_DEF") { intKind = "def"; document.querySelectorAll(".int-kind-btn").forEach(b=>b.className=b.getAttribute("data-intkind")==="def"?"int-kind-btn py-1 rounded text-[11px] font-semibold bg-blue-600 text-white cursor-pointer":"int-kind-btn py-1 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer"); return switchSolverMode("integral"); }
       if (k === "MODE_SIGMA") return switchSolverMode("sigma");
-      if (k === "MODE_STAT") return switchSolverMode("stats");
+      if (k === "MODE_STAT") {
+        if (shiftActive) { shiftActive = false; updateStatusPills(); updateHandheldPills(); return switchSolverMode("sigma"); }
+        return switchSolverMode("stats");
+      }
       if (k === "MODE_LIMIT") return switchSolverMode("limit");
       if (k === "MODE_MAT") return switchSolverMode("matrix");
       if (k === "MODE_CMPLX") return switchSolverMode("complex");
-      if (k === "MODE_NEXT") { document.getElementById("casio-menu-grid").classList.toggle("hidden"); return; }
+      if (k === "MODE_NEXT") { const mg = document.getElementById("casio-menu-grid"); mg.classList.toggle("hidden"); if (!mg.classList.contains("hidden")) { const curI = CASIO_MENU_ITEMS.findIndex(x => x.id === activeSolverMode); if (curI >= 0) lcdMenuIdx = curI; renderCasioMenuGrid(); } return; }
 
+      // 16. D-PAD navigation (VPAM 2D slot-aware!)
       const slots = getModeSlots(activeSolverMode);
       if (k === "DPAD_LEFT" || k === "DPAD_RIGHT" || k === "DPAD_UP" || k === "DPAD_DOWN") {
         let cur = lastFocusedCasioInput;
         if (!cur || (slots.length && !slots.includes(cur.id))) cur = slots.length ? document.getElementById(slots[0]) : null;
         if (k === "DPAD_LEFT") {
-          if (cur && stepCasioCursorLeft(cur)) { renderInteractiveLCD(); return; }
+          if (cur && vpamMoveLeft(cur)) { renderInteractiveLCD(); return; }
           if (slots.length > 1) {
             const curIdx = Math.max(0, slots.indexOf(cur?.id || slots[0]));
             const prevEl = document.getElementById(slots[(curIdx - 1 + slots.length) % slots.length]);
-            if (prevEl) setActiveCasioInput(prevEl, (prevEl.value || "").length);
+            if (prevEl) { setActiveCasioInput(prevEl); const st = getVpamState(prevEl); st.curSeq = st.root; st.idx = st.root.length; renderInteractiveLCD(); }
           }
           return;
         }
         if (k === "DPAD_RIGHT") {
-          if (cur && stepCasioCursorRight(cur)) { renderInteractiveLCD(); return; }
+          if (cur && vpamMoveRight(cur)) { renderInteractiveLCD(); return; }
           if (slots.length > 1) {
             const curIdx = Math.max(0, slots.indexOf(cur?.id || slots[0]));
             const nextEl = document.getElementById(slots[(curIdx + 1) % slots.length]);
-            if (nextEl) setActiveCasioInput(nextEl, 0);
+            if (nextEl) { setActiveCasioInput(nextEl); const st = getVpamState(nextEl); st.curSeq = st.root; st.idx = 0; renderInteractiveLCD(); }
           }
           return;
         }
         if (k === "DPAD_UP" || k === "DPAD_DOWN") {
+          const dir = k === "DPAD_DOWN" ? 1 : -1;
+          if (cur && vpamMoveVertical(cur, dir)) { renderInteractiveLCD(); return; }
           if (slots.length > 1) {
             const curIdx = Math.max(0, slots.indexOf(cur?.id || slots[0]));
-            const dir = k === "DPAD_DOWN" ? 1 : -1;
             const targetEl = document.getElementById(slots[(curIdx + dir + slots.length) % slots.length]);
-            if (targetEl) setActiveCasioInput(targetEl, (targetEl.value || "").length);
+            if (targetEl) { setActiveCasioInput(targetEl); renderInteractiveLCD(); }
           } else if (activeSolverMode === "calc" && casioCalcHistory.length > 0 && cur) {
             if (k === "DPAD_UP") {
               casioHistIdx = casioHistIdx < 0 ? casioCalcHistory.length - 1 : Math.max(0, casioHistIdx - 1);
@@ -4268,51 +5834,222 @@
               casioHistIdx = casioHistIdx < 0 ? -1 : (casioHistIdx + 1 < casioCalcHistory.length ? casioHistIdx + 1 : -1);
             }
             cur.value = casioHistIdx >= 0 ? casioCalcHistory[casioHistIdx] : "";
-            setCasioCursor(cur, cur.value.length);
+            vpamStateMap.delete(cur);
             renderInteractiveLCD();
           }
           return;
         }
       }
 
+      // 17. Resolve active input target
       let t = lastFocusedCasioInput;
       if (!t || (slots.length && !slots.includes(t.id))) t = slots.length ? document.getElementById(slots[0]) : null;
       if (!t) return;
-      if (k === "ANS") { insertIntoInput(t, fmtDec7(lastAnsValue)); renderInteractiveLCD(); return; }
 
-      let token = k;
-      if (shiftActive) {
-        if (k === "sqrt(") token = "cbrt(";
-        else if (k === "^2") token = "^3";
-        else if (k === "^(") token = "^(1/";
-        else if (k === "log(") token = "10^(";
-        else if (k === "ln(") token = "exp(";
-        else if (k === "^-1") token = "!";
-        else if (k === "sin(") token = "asin(";
-        else if (k === "cos(") token = "acos(";
-        else if (k === "tan(") token = "atan(";
-        else if (k === "nCr(") token = "nPr(";
-        else if (k === "pi") token = "e";
-        shiftActive = false; updateStatusPills();
-      } else if (alphaActive) {
-        if (k === "abs(") token = "x";
-        else if (k === "^-1") token = "y";
-        else if (k === "sin(") token = "z";
-        else if (k === "nCr(") token = "nPr(";
-        else if (k === ")") token = "e";
-        alphaActive = false; updateStatusPills();
+      // ALPHA + DEL = UNDO
+      if (k === "DEL" && alphaActive) {
+        alphaActive = false; updateStatusPills(); updateHandheldPills();
+        vpamUndo(t);
+        renderInteractiveLCD();
+        return;
       }
-      insertIntoInput(t, token);
+      if (k === "AC") {
+        shiftActive = false; alphaActive = false; stoPending = false;
+        calcPromptState = null; solvePromptState = null;
+        closeCasioPopup();
+        const mgAc = document.getElementById("casio-menu-grid");
+        if (mgAc) mgAc.classList.add("hidden");
+        updateStatusPills(); updateHandheldPills();
+        const AC_KEEP_MODES = new Set(["quadratic", "inequality", "system2", "stats", "matrix"]);
+        if (AC_KEEP_MODES.has(activeSolverMode)) {
+          vpamInsertToken(t, "AC");
+          lcdStepPages = [];
+          lcdResult.innerHTML = "";
+          renderInteractiveLCD();
+        } else {
+          const ce = document.getElementById("calc-expr");
+          if (ce) vpamInsertToken(ce, "AC");
+          lcdResult.innerHTML = "";
+          if (activeSolverMode !== "calc") switchSolverMode("calc");
+          else renderInteractiveLCD();
+        }
+        return;
+      }
+      if (k === "DEL") {
+        shiftActive = false; alphaActive = false; updateStatusPills(); updateHandheldPills();
+        vpamInsertToken(t, "DEL");
+        if (activeSolverMode === "quadratic" || activeSolverMode === "system2") lcdStepPages = [];
+        renderInteractiveLCD();
+        return;
+      }
+      if (k === "ANS") { vpamInsertToken(t, fmtDec7(lastAnsValue)); renderInteractiveLCD(); return; }
+
+      // 18. VPAM 2D Template Keys & Full SHIFT / ALPHA mappings
+      if (shiftActive) {
+        shiftActive = false; updateStatusPills(); updateHandheldPills();
+        if (k === "FRAC_TPL") { vpamInsertTemplate(t, "mixfrac", false); renderInteractiveLCD(); return; }
+        if (k === "sqrt(") { vpamInsertTemplate(t, "cbrt", false); renderInteractiveLCD(); return; }
+        if (k === "^(") { vpamInsertTemplate(t, "nroot", false); renderInteractiveLCD(); return; }
+        if (k === "log(") { vpamInsertToken(t, "10"); vpamInsertTemplate(t, "pow", false); renderInteractiveLCD(); return; }
+        if (k === "ln(") { vpamInsertToken(t, "e"); vpamInsertTemplate(t, "pow", false); renderInteractiveLCD(); return; }
+        if (k === "logbase(") { vpamInsertTemplate(t, "abs", false); renderInteractiveLCD(); return; }
+        let sTok = k;
+        if (k === "^2") sTok = "^3";
+        else if (k === "x") sTok = "!";
+        else if (k === "sin(") sTok = "asin(";
+        else if (k === "cos(") sTok = "acos(";
+        else if (k === "tan(") sTok = "atan(";
+        else if (k === "(") sTok = "/100";
+        else if (k === ")") sTok = ",";
+        else if (k === "*") sTok = "nPr(";
+        else if (k === "/") sTok = "nCr(";
+        else if (k === "*10^(") sTok = "pi";
+        else if (k === ".") sTok = String(Number(Math.random().toFixed(4)));
+        else if (k === "NEG") sTok = "-";
+        vpamInsertToken(t, sTok);
+        renderInteractiveLCD();
+        return;
+      }
+
+      if (alphaActive) {
+        alphaActive = false; updateStatusPills(); updateHandheldPills();
+        const alphaMap = {
+          NEG: "A", "pi/180*": "B", "logbase(": "C", "sin(": "D", "cos(": "E", "tan(": "F",
+          ")": "x", "x": "^-1", "*10^(": "e", "(": ",", ".": String(Math.floor(Math.random() * 100) + 1)
+        };
+        const aTok = alphaMap[k] !== undefined ? alphaMap[k] : k;
+        vpamInsertToken(t, aTok);
+        renderInteractiveLCD();
+        return;
+      }
+
+      // Direct 2D Template Keys (no modifier)
+      if (k === "FRAC_TPL") { vpamInsertTemplate(t, "frac", true); renderInteractiveLCD(); return; }
+      if (k === "sqrt(") { vpamInsertTemplate(t, "sqrt", false); renderInteractiveLCD(); return; }
+      if (k === "^(") { vpamInsertTemplate(t, "pow", false); renderInteractiveLCD(); return; }
+      if (k === "logbase(") { vpamInsertTemplate(t, "logbase", false); renderInteractiveLCD(); return; }
+
+      const directTok = (k === "NEG") ? "-" : k;
+      vpamInsertToken(t, directTok);
       if (activeSolverMode === "quadratic" || activeSolverMode === "system2") lcdStepPages = [];
       renderInteractiveLCD();
     }
     document.querySelectorAll(".ckey").forEach(btn => btn.addEventListener("click", () => handleCasioKey(btn.getAttribute("data-ckey"))));
+    // Authentic 4x2 Monochrome Icon-Grid MENU (with D-pad navigation & ▲▼ pagination!)
+    const CASIO_MENU_ITEMS = [
+      { id: "calc", code: "1", title: "1: Tính (COMP)", svg: '<path d="M5 12h14M12 5v14M6 6l12 12" stroke="currentColor" stroke-width="2.2" fill="none"/>' },
+      { id: "quadratic", code: "2", title: "2: PT Bậc 2–4", svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">x²=0</text>' },
+      { id: "system2", code: "3", title: "3: Hệ PT 2–4 ẩn", svg: '<text x="12" y="11" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor">x y</text><text x="12" y="20" text-anchor="middle" font-size="9" font-weight="900" fill="currentColor">= 0</text>' },
+      { id: "derivative", code: "4", title: "4: Đạo hàm cấp n", svg: '<text x="12" y="15" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor">dⁿ/dx</text>' },
+      { id: "integral", code: "5", title: "5: Tích phân ±∞", svg: '<text x="12" y="18" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">∫</text>' },
+      { id: "limit", code: "6", title: "6: Giới hạn (lim)", svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">lim</text>' },
+      { id: "sequence", code: "7", title: "7: Dãy CSC / CSN", svg: '<text x="12" y="16" text-anchor="middle" font-size="10" font-weight="900" fill="currentColor">uₙ</text>' },
+      { id: "matrix", code: "8", title: "8: Ma trận 4×4", svg: '<rect x="4" y="4" width="16" height="16" stroke="currentColor" stroke-width="2" fill="none"/><path d="M12 4v16M4 12h16" stroke="currentColor" stroke-width="1.5"/>' },
+      { id: "stats", code: "9", title: "9: Thống kê 799", svg: '<path d="M5 19V11M10 19V6M15 19V13M20 19V8M3 19h19" stroke="currentColor" stroke-width="2.2" fill="none"/>' },
+      { id: "complex", code: "A", title: "A: Số phức a+bi", svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">a+bi</text>' },
+      { id: "sigma", code: "B", title: "B: Tổng Sigma ∑", svg: '<text x="12" y="18" text-anchor="middle" font-size="16" font-weight="900" fill="currentColor">Σ</text>' },
+      { id: "inequality", code: "C", title: "C: Bất PT (>, <, ≥)", svg: '<text x="12" y="16" text-anchor="middle" font-size="11" font-weight="900" fill="currentColor">x&gt;0</text>' }
+    ];
+    let lcdMenuIdx = 0;
+    function renderCasioMenuGrid() {
+      const page = Math.floor(lcdMenuIdx / 8);
+      const slice = CASIO_MENU_ITEMS.slice(page * 8, page * 8 + 8);
+      const wrap = document.getElementById("lcd-menu-tiles");
+      const ind = document.getElementById("lcd-menu-page-ind");
+      const foot = document.getElementById("lcd-menu-footer");
+      if (!wrap) return;
+      ind.textContent = `MENU (Trang ${page + 1}/2 · ▲▼)`;
+      foot.textContent = CASIO_MENU_ITEMS[lcdMenuIdx].title;
+      wrap.innerHTML = slice.map((it, i) => {
+        const realIdx = page * 8 + i;
+        return `<button type="button" data-midx="${realIdx}" class="lcd-menu-tile ${realIdx === lcdMenuIdx ? "active-tile" : ""}">
+          <svg viewBox="0 0 24 24" class="w-6 h-6">${it.svg}</svg>
+          <span class="lcd-menu-badge">${it.code}</span>
+        </button>`;
+      }).join("");
+      wrap.querySelectorAll(".lcd-menu-tile").forEach(btn => {
+        btn.addEventListener("click", () => {
+          lcdMenuIdx = Number(btn.getAttribute("data-midx"));
+          document.getElementById("casio-menu-grid").classList.add("hidden");
+          switchSolverMode(CASIO_MENU_ITEMS[lcdMenuIdx].id);
+        });
+      });
+    }
+    renderCasioMenuGrid();
     document.getElementById("btn-close-casio-menu").addEventListener("click", () => document.getElementById("casio-menu-grid").classList.add("hidden"));
-    document.querySelectorAll(".cmenu-tile").forEach(btn => btn.addEventListener("click", () => {
-      const m = btn.getAttribute("data-cmenu");
-      document.getElementById("casio-menu-grid").classList.add("hidden");
-      if (m && m !== "close") switchSolverMode(m);
-    }));
+
+    // Utility 'i' Popover: 5 Shell Skins + Keylog Tape + 1-Click LCD PNG Screenshot
+    const calcInfoPop = document.getElementById("calc-info-popover");
+    const calcShellEl = document.getElementById("casio-shell-body");
+    document.getElementById("btn-calc-info").addEventListener("click", e => { e.stopPropagation(); calcInfoPop.classList.toggle("hidden"); });
+    document.getElementById("btn-close-calc-info").addEventListener("click", () => calcInfoPop.classList.add("hidden"));
+    document.addEventListener("click", e => { if (calcInfoPop && !calcInfoPop.classList.contains("hidden") && !calcInfoPop.contains(e.target) && e.target.id !== "btn-calc-info") calcInfoPop.classList.add("hidden"); });
+    document.querySelectorAll(".calc-skin-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const sk = btn.getAttribute("data-skin");
+        calcShellEl.setAttribute("data-calc-skin", sk);
+        document.querySelectorAll(".calc-skin-btn").forEach(b => b.style.outline = b === btn ? "2px solid #2563eb" : "none");
+      });
+    });
+
+    let keylogEnabled = false;
+    const keylogHistory = [];
+    function pushKeylog(label) {
+      if (!keylogEnabled) return;
+      keylogHistory.push(label);
+      if (keylogHistory.length > 60) keylogHistory.shift();
+      const tape = document.getElementById("casio-keylog-tape");
+      if (tape) tape.innerHTML = keylogHistory.map(k => `<span class="px-1.5 py-0.5 rounded bg-slate-100 border border-slate-300 font-bold text-slate-800">${escapeHtml(k)}</span>`).join("");
+    }
+    document.getElementById("btn-toggle-keylog").addEventListener("click", () => {
+      keylogEnabled = !keylogEnabled;
+      document.getElementById("casio-keylog-bar").classList.toggle("hidden", !keylogEnabled);
+      const badge = document.getElementById("keylog-toggle-badge");
+      badge.textContent = keylogEnabled ? "BẬT" : "TẮT";
+      badge.className = keylogEnabled ? "px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-emerald-100 text-emerald-700" : "px-1.5 py-0.5 rounded text-[9.5px] font-bold bg-slate-200 text-slate-600";
+    });
+    document.getElementById("btn-keylog-clear").addEventListener("click", () => { keylogHistory.length = 0; document.getElementById("casio-keylog-tape").innerHTML = ""; });
+    document.getElementById("btn-keylog-copy").addEventListener("click", () => {
+      const txt = keylogHistory.map(k => `[${k}]`).join(" ");
+      try { navigator.clipboard.writeText(txt); } catch (_) {}
+      const btn = document.getElementById("btn-keylog-copy");
+      btn.textContent = "Đã chép ✓"; setTimeout(() => { btn.textContent = "Sao chép"; }, 1200);
+    });
+    document.getElementById("btn-shot-lcd").addEventListener("click", () => {
+      const c = document.createElement("canvas");
+      c.width = 760; c.height = 300;
+      const g = c.getContext("2d");
+      g.fillStyle = "#f4f6f9"; g.fillRect(0, 0, 760, 300);
+      g.fillStyle = "#111827"; g.font = "800 22px Inter, sans-serif"; g.fillText("MathLab 3D · fx-580VN X", 28, 42);
+      g.fillStyle = "#2563eb"; g.font = "700 14px Inter, sans-serif"; g.fillText(lcdModeLabel.textContent || "COMP", 610, 42);
+      g.fillStyle = "#dbe3d8"; g.strokeStyle = "#9aa597"; g.lineWidth = 3;
+      g.beginPath(); g.roundRect(24, 60, 712, 212, 16); g.fill(); g.stroke();
+      g.fillStyle = "#111827"; g.font = "700 28px Georgia, serif";
+      const exprTxt = (lcdExpr.innerText || "0").replace(/\n+/g, " ").trim().slice(0, 46);
+      const resTxt = (lcdResult.innerText || "").replace(/\n+/g, " ").trim().slice(0, 40);
+      g.fillText(exprTxt, 44, 132);
+      g.font = "800 36px Georgia, serif"; g.textAlign = "right";
+      g.fillText(resTxt, 712, 232);
+      const a = document.createElement("a");
+      a.download = "MathLab3D_LCD.png";
+      a.href = c.toDataURL("image/png");
+      a.click();
+      calcInfoPop.classList.add("hidden");
+    });
+
+    // Derivative order n buttons (n = 1..5)
+    document.querySelectorAll(".deriv-ord-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        derivOrder = Number(btn.getAttribute("data-dord")) || 1;
+      const dn = document.getElementById("deriv-n");
+      if (dn) { dn.value = String(derivOrder); vpamStateMap.delete(dn); }
+        document.querySelectorAll(".deriv-ord-btn").forEach(b => {
+          b.className = b === btn ? "deriv-ord-btn py-0.5 rounded text-[11px] font-bold bg-blue-600 text-white cursor-pointer" : "deriv-ord-btn py-0.5 rounded text-[11px] font-medium bg-white border border-slate-300 text-slate-700 cursor-pointer";
+        });
+        renderInteractiveLCD();
+        solveDerivative();
+      });
+    });
     document.getElementById("lim-type").addEventListener("change", () => { renderInteractiveLCD(); solveLimit(); });
 
     // Physical desktop keyboard support (never interferes with mobile since inputs are inputmode="none" readonly!)
