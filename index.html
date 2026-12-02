@@ -1042,17 +1042,13 @@
       <div class="order-2 lg:order-1 lg:col-span-5 bg-white border border-slate-200 rounded-2xl p-2.5 sm:p-3 shadow-sm space-y-2">
         <div class="flex items-center justify-between gap-2">
           <h2 class="text-xs sm:text-sm font-extrabold text-slate-900">Hàm xoay & Cận [a; b]</h2>
-          <button id="btn-toggle-rev-g" type="button" class="px-2 py-0.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 cursor-pointer">+ Hàm g(x)</button>
+          <button id="btn-add-rev-fn" type="button" class="px-2.5 py-0.5 rounded-lg text-[11px] font-bold bg-blue-600 hover:bg-blue-700 text-white shadow-sm cursor-pointer">+ Thêm hàm</button>
         </div>
         <div class="space-y-1.5">
-          <div class="flex items-center gap-2 bg-slate-50 border border-blue-400 rounded-xl px-2.5 py-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-sky-500"></span><span class="text-xs font-mono-math text-slate-500">f(x)=</span>
-            <input id="rev-expr" type="text" inputmode="none" readonly value="" class="rev-target sr-only" /><div id="rev-expr-math" data-rev-for="rev-expr" class="rev-math-box flex-1 min-w-0 math-display text-slate-900 font-semibold cursor-pointer py-0.5"></div>
-          </div>
-          <div id="rev-g-row" class="hidden flex items-center gap-2 bg-slate-50 border border-amber-400 rounded-xl px-2.5 py-1">
-            <span class="w-2.5 h-2.5 rounded-full bg-amber-500"></span><span class="text-xs font-mono-math text-slate-500">g(x)=</span>
-            <input id="rev-expr2" type="text" inputmode="none" readonly value="" class="rev-target sr-only" /><div id="rev-expr2-math" data-rev-for="rev-expr2" class="rev-math-box flex-1 min-w-0 math-display text-slate-900 font-semibold cursor-pointer py-0.5"></div>
-          </div>
+          <div id="rev-fn-list" class="space-y-1.5 max-h-[165px] overflow-y-auto pr-0.5"></div>
+          <!-- Hidden legacy backing inputs kept in sync for presets & Graph->Revolve bridge -->
+          <input id="rev-expr" type="text" inputmode="none" readonly value="" class="sr-only" />
+          <input id="rev-expr2" type="text" inputmode="none" readonly value="" class="sr-only" />
           <div class="grid grid-cols-2 gap-1.5">
             <div data-rev-for="rev-a" class="rev-bound-pill rev-math-box flex items-center justify-between gap-1 px-2.5 py-1 rounded-xl bg-slate-50 border border-slate-300 cursor-pointer transition select-none">
               <span class="text-[11px] font-bold text-slate-600 shrink-0">Từ x =</span>
@@ -2844,6 +2840,56 @@
         return `Tab: ${activeMod} | Mode: ${modeSel} | Biểu thức: ${activeExpr || "(trống)"} | Màn hình: ${window.innerWidth}x${window.innerHeight}`;
       }
 
+      // Hidden iframe for FormSubmit multipart/form-data image uploads (avoids CORS & preserves page state)
+      let fbIframe = document.getElementById("fb-hidden-iframe");
+      if (!fbIframe) {
+        fbIframe = document.createElement("iframe");
+        fbIframe.id = "fb-hidden-iframe";
+        fbIframe.name = "fb-hidden-iframe";
+        fbIframe.style.display = "none";
+        document.body.appendChild(fbIframe);
+      }
+
+      function submitMultipartViaIframe(fields, file) {
+        return new Promise((resolve, reject) => {
+          const tmpForm = document.createElement("form");
+          tmpForm.method = "POST";
+          tmpForm.action = `https://formsubmit.co/${encodeURIComponent(FB_TARGET_EMAIL)}`;
+          tmpForm.enctype = "multipart/form-data";
+          tmpForm.target = "fb-hidden-iframe";
+          tmpForm.style.display = "none";
+          for (const [k, v] of Object.entries(fields)) {
+            const inp = document.createElement("input");
+            inp.type = "hidden";
+            inp.name = k;
+            inp.value = String(v);
+            tmpForm.appendChild(inp);
+          }
+          if (file) {
+            const fInp = document.createElement("input");
+            fInp.type = "file";
+            fInp.name = "attachment";
+            try {
+              const dt = new DataTransfer();
+              dt.items.add(file);
+              fInp.files = dt.files;
+              tmpForm.appendChild(fInp);
+            } catch (_) {}
+          }
+          document.body.appendChild(tmpForm);
+          let done = false;
+          const finish = () => {
+            if (done) return;
+            done = true;
+            tmpForm.remove();
+            resolve();
+          };
+          fbIframe.onload = finish;
+          setTimeout(finish, 4500);
+          tmpForm.submit();
+        });
+      }
+
       fbForm?.addEventListener("submit", async e => {
         e.preventDefault();
         const msg = (document.getElementById("fb-message").value || "").trim();
@@ -2860,50 +2906,61 @@
         }
         const ctxStr = attachCtx ? collectAppContext() : "Không đính kèm";
         const subj = `[MathLab 3D · ${fbSelectedType} · ${loc}] Từ ${sender}`;
+        const payload = {
+          _subject: subj,
+          _template: "table",
+          _captcha: "false",
+          "Loại góp ý": fbSelectedType,
+          "Vị trí gặp lỗi": loc,
+          "Người gửi": sender,
+          "Nội dung": msg,
+          "Ngữ cảnh ứng dụng": ctxStr,
+          "Thời gian": new Date().toLocaleString("vi-VN")
+        };
 
         fbSubmit.disabled = true;
         fbSubmit.innerHTML = "<span>⏳ Đang gửi...</span>";
         fbStatus.classList.add("hidden");
 
         try {
-          const fd = new FormData();
-          fd.append("_subject", subj);
-          fd.append("_template", "table");
-          fd.append("_captcha", "false");
-          fd.append("Loại góp ý", fbSelectedType);
-          fd.append("Vị trí gặp lỗi", loc);
-          fd.append("Người gửi", sender);
-          fd.append("Nội dung", msg);
-          fd.append("Ngữ cảnh ứng dụng", ctxStr);
-          fd.append("Thời gian", new Date().toLocaleString("vi-VN"));
           if (fbSelectedFile) {
-            fd.append("attachment", fbSelectedFile, fbSelectedFile.name || "screenshot.png");
-          }
-
-          const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(FB_TARGET_EMAIL)}`, {
-            method: "POST",
-            headers: { "Accept": "application/json" },
-            body: fd
-          });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const data = await res.json();
-          if (data && (data.success === "true" || data.success === true)) {
+            // Official FormSubmit multipart/form-data submission with image attachment
+            await submitMultipartViaIframe(payload, fbSelectedFile);
             fbLastSentAt = Date.now();
             fbStatus.className = "rounded-xl p-2.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
-            fbStatus.innerHTML = fbSelectedFile
-              ? "✅ Đã gửi góp ý kèm ảnh chụp lỗi thẳng tới Gmail tác giả! Cảm ơn bạn nhiều nha."
-              : "✅ Đã gửi góp ý thẳng tới Gmail tác giả! Cảm ơn bạn đã giúp MathLab 3D tốt hơn.";
+            fbStatus.innerHTML = "✅ Đã gửi góp ý kèm ảnh chụp lỗi tới Gmail tác giả! Cảm ơn bạn nhiều nha.";
             fbStatus.classList.remove("hidden");
             document.getElementById("fb-message").value = "";
             clearSelectedImage();
           } else {
-            throw new Error(data?.message || "FormSubmit chưa kích hoạt hoặc bị chặn");
+            // Official FormSubmit AJAX JSON submission (instant confirmation & activation status)
+            const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(FB_TARGET_EMAIL)}`, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", "Accept": "application/json" },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json().catch(() => ({}));
+            const rawMsg = String(data?.message || "");
+            if (res.ok && (data.success === "true" || data.success === true)) {
+              fbLastSentAt = Date.now();
+              fbStatus.className = "rounded-xl p-2.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+              fbStatus.innerHTML = "✅ Đã gửi góp ý thẳng tới Gmail tác giả! Cảm ơn bạn đã giúp MathLab 3D tốt hơn.";
+              fbStatus.classList.remove("hidden");
+              document.getElementById("fb-message").value = "";
+            } else if (/activat/i.test(rawMsg)) {
+              fbStatus.className = "rounded-xl p-2.5 text-xs font-medium bg-blue-50 text-blue-900 border border-blue-200";
+              fbStatus.innerHTML = `📧 <strong>Cần kích hoạt 1 lần duy nhất:</strong> FormSubmit vừa gửi email xác nhận về <strong>${FB_TARGET_EMAIL}</strong>. Bạn mở Gmail (xem cả mục Thư rác/Quảng cáo) rồi bấm nút <strong>Activate Form</strong>, từ sau mọi góp ý sẽ bay thẳng vào hộp thư!`;
+              fbStatus.classList.remove("hidden");
+            } else {
+              throw new Error(rawMsg || `HTTP ${res.status}`);
+            }
           }
         } catch (err) {
           const mailBody = `Loại: ${fbSelectedType}\nVị trí: ${loc}\nNgười gửi: ${sender}\n\nNội dung:\n${msg}\n\n---\n${ctxStr}`;
           const mailtoUrl = `mailto:${FB_TARGET_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody)}`;
+          const detail = err && err.message ? ` (${err.message})` : "";
           fbStatus.className = "rounded-xl p-2.5 text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-1.5";
-          fbStatus.innerHTML = `<div>Không thể gửi trực tiếp (có thể do đang offline hoặc trình duyệt chặn kết nối). Bấm nút dưới để gửi nhanh qua Gmail${fbSelectedFile ? " (nhớ đính kèm thêm ảnh lỗi trong Gmail nhé)" : ""}:</div><a href="${mailtoUrl}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">📧 Mở Gmail gửi ngay</a>`;
+          fbStatus.innerHTML = `<div>Không thể gửi trực tiếp${detail}. Bạn bấm nút dưới để gửi nhanh qua Gmail:</div><a href="${mailtoUrl}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">📧 Mở Gmail gửi ngay</a>`;
           fbStatus.classList.remove("hidden");
         } finally {
           fbSubmit.disabled = false;
@@ -3043,13 +3100,9 @@
       const activeObj = graphState.functions.find(f => f.id === graphState.activeFnId) || graphState.functions[0];
       const checkedFns = graphState.functions.filter(f => f.sel !== false);
       if (graphState.shadeMode === "between" && checkedFns.length >= 2) {
-        document.getElementById("rev-expr").value = checkedFns[0].expr;
-        document.getElementById("rev-expr2").value = checkedFns[1].expr;
-        document.getElementById("rev-g-row").classList.remove("hidden");
+        setRevFunctionsFromExternal(checkedFns.map(f => f.expr));
       } else {
-        document.getElementById("rev-expr").value = activeObj.expr;
-        document.getElementById("rev-expr2").value = "";
-        document.getElementById("rev-g-row").classList.add("hidden");
+        setRevFunctionsFromExternal([activeObj.expr]);
       }
       document.getElementById("rev-a").value = fmtDec7(Math.min(graphState.boundA, graphState.boundB));
       document.getElementById("rev-b").value = fmtDec7(Math.max(graphState.boundA, graphState.boundB));
@@ -3676,9 +3729,7 @@
     });
     document.getElementById("btn-solver-to-revolve").addEventListener("click", () => {
       let expr = getCurrentSolverExpression() || "sqrt(x)";
-      document.getElementById("rev-expr").value = expr;
-      document.getElementById("rev-expr2").value = "";
-      document.getElementById("rev-g-row").classList.add("hidden");
+      setRevFunctionsFromExternal([expr]);
       if (isImplicitEquation(expr)) {
         const imp = compileImplicit(expr), dom = imp ? detectImplicitXBounds(imp, -12, 12) : null;
         if (dom) { document.getElementById("rev-a").value = fmtDec7(dom.a); document.getElementById("rev-b").value = fmtDec7(dom.b); }
@@ -6563,9 +6614,85 @@
      * =========================================================================
      */
     let revScene, revCam, revRenderer, revGroup, revReady = false, revRenderQueued = false, revAnimId = null, revDisksMode = false, revDisksN = 12;
-    let lastRevInput = document.getElementById("rev-expr");
-    const revOrbit = { theta: 0.72, phi: 1.12, radius: 10, pointers: new Map(), lastPinchDist: null };
+    const REV_FN_NAMES = ["f", "g", "h", "p", "q", "r", "k", "u"];
+    const REV_FN_COLORS = ["#0ea5e9", "#f59e0b", "#10b981", "#a855f7", "#f43f5e", "#06b6d4", "#84cc16", "#ec4899"];
+    let revFunctions = [
+      { id: 1, expr: "", color: REV_FN_COLORS[0] }
+    ];
+    let revNextFnId = 2;
+    let lastRevInput = null;
+
+    function _syncLegacyRevInputs() {
+      const e1 = document.getElementById("rev-expr"), e2 = document.getElementById("rev-expr2");
+      if (e1) e1.value = revFunctions[0] ? revFunctions[0].expr : "";
+      if (e2) e2.value = revFunctions[1] ? revFunctions[1].expr : "";
+    }
+
+    function renderRevFunctionsList() {
+      const wrap = document.getElementById("rev-fn-list");
+      if (!wrap) return;
+      wrap.innerHTML = "";
+      revFunctions.forEach((fnItem, idx) => {
+        const fname = REV_FN_NAMES[idx] || `f${idx + 1}`;
+        const inputId = `rev-dyn-expr-${fnItem.id}`;
+        const isAct = lastRevInput && (lastRevInput.id === inputId || (idx === 0 && lastRevInput.id === "rev-expr") || (idx === 1 && lastRevInput.id === "rev-expr2"));
+        const row = document.createElement("div");
+        row.className = `flex items-center gap-2 bg-slate-50 border rounded-xl px-2.5 py-1 transition ${isAct ? "border-blue-500 ring-2 ring-blue-400/50" : "border-slate-300"}`;
+        row.innerHTML = `
+          <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${fnItem.color}"></span>
+          <span class="text-xs font-mono-math text-slate-600 font-bold shrink-0">${fname}(x)=</span>
+          <input id="${inputId}" data-rev-fn-id="${fnItem.id}" type="text" inputmode="none" readonly value="${escapeHtml(fnItem.expr)}" class="rev-target sr-only" />
+          <div data-rev-for="${inputId}" class="rev-math-box flex-1 min-w-0 math-display text-slate-900 font-semibold cursor-pointer py-0.5 overflow-x-auto">${fnItem.expr ? renderMathHTML(fnItem.expr) : '<span class="opacity-40 text-xs">□</span>'}${isAct ? '<span class="casio-caret-blue"></span>' : ""}</div>
+          <button type="button" data-del-rev="${fnItem.id}" title="Xóa hàm này" class="del-rev-fn-btn px-1.5 py-0.5 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 font-bold text-xs cursor-pointer shrink-0">✕</button>
+        `;
+        wrap.appendChild(row);
+      });
+
+      wrap.querySelectorAll(".rev-math-box").forEach(box => {
+        box.addEventListener("click", () => {
+          lastRevInput = document.getElementById(box.getAttribute("data-rev-for"));
+          syncRevolveMathBoxes();
+        });
+      });
+      wrap.querySelectorAll(".del-rev-fn-btn").forEach(btn => {
+        btn.addEventListener("click", e => {
+          e.stopPropagation();
+          const id = Number(btn.getAttribute("data-del-rev"));
+          if (revFunctions.length <= 1) {
+            revFunctions[0].expr = "";
+            lastRevInput = document.getElementById(`rev-dyn-expr-${revFunctions[0].id}`);
+          } else {
+            revFunctions = revFunctions.filter(f => f.id !== id);
+            lastRevInput = document.getElementById(`rev-dyn-expr-${revFunctions[0].id}`);
+          }
+          _syncLegacyRevInputs();
+          renderRevFunctionsList();
+          syncRevolveMathBoxes();
+          updateRevolveScene();
+        });
+      });
+      if (!lastRevInput || !document.getElementById(lastRevInput.id)) {
+        lastRevInput = document.getElementById(`rev-dyn-expr-${revFunctions[0].id}`);
+      }
+      _syncLegacyRevInputs();
+    }
+
+    function setRevFunctionsFromExternal(listOrF, gExpr = "") {
+      const arr = Array.isArray(listOrF) ? listOrF : (gExpr ? [listOrF, gExpr] : [listOrF]);
+      revFunctions = (arr.length ? arr : [""]).map((ex, idx) => ({ id: revNextFnId++, expr: ex || "", color: REV_FN_COLORS[idx % REV_FN_COLORS.length] }));
+      renderRevFunctionsList();
+      lastRevInput = document.getElementById(`rev-dyn-expr-${revFunctions[0].id}`);
+      syncRevolveMathBoxes();
+    }
+
     function syncRevolveMathBoxes() {
+      // Sync dynamic inputs back to revFunctions state
+      revFunctions.forEach(fnItem => {
+        const inp = document.getElementById(`rev-dyn-expr-${fnItem.id}`);
+        if (inp) fnItem.expr = inp.value;
+      });
+      _syncLegacyRevInputs();
+
       document.querySelectorAll(".rev-math-box").forEach(box => {
         const id = box.getAttribute("data-rev-for"), el = document.getElementById(id);
         const isAct = lastRevInput && lastRevInput.id === id;
@@ -6575,26 +6702,36 @@
           if (disp) disp.innerHTML = (el && el.value !== "" ? escapeHtml(el.value) : '<span class="opacity-40">□</span>') + (isAct ? '<span class="casio-caret-blue"></span>' : "");
         } else {
           const parentRow = box.parentElement;
-          if (parentRow) parentRow.classList.toggle("ring-2", isAct), parentRow.classList.toggle("ring-blue-400", isAct);
-          box.innerHTML = (el ? renderMathHTML(el.value) : "") + (isAct ? '<span class="casio-caret-blue"></span>' : "");
+          if (parentRow) {
+            parentRow.classList.toggle("ring-2", isAct);
+            parentRow.classList.toggle("ring-blue-400", isAct);
+          }
+          box.innerHTML = (el && el.value ? renderMathHTML(el.value) : '<span class="opacity-40 text-xs">□</span>') + (isAct ? '<span class="casio-caret-blue"></span>' : "");
         }
       });
     }
-    document.querySelectorAll(".rev-math-box").forEach(box => box.addEventListener("click", () => {
+
+    document.querySelectorAll(".rev-bound-pill").forEach(box => box.addEventListener("click", () => {
       lastRevInput = document.getElementById(box.getAttribute("data-rev-for"));
       syncRevolveMathBoxes();
     }));
-    document.querySelectorAll(".rev-target").forEach(inp => {
-      inp.addEventListener("click", () => { lastRevInput = inp; syncRevolveMathBoxes(); });
-      inp.addEventListener("focus", () => { lastRevInput = inp; syncRevolveMathBoxes(); });
-      inp.addEventListener("input", () => { syncRevolveMathBoxes(); updateRevolveScene(); });
+    document.querySelectorAll(".rpad-key").forEach(btn => btn.addEventListener("click", () => {
+      if (revAnimId) { cancelAnimationFrame(revAnimId); revAnimId = null; }
+      if (!lastRevInput || !document.getElementById(lastRevInput.id)) {
+        lastRevInput = document.getElementById(`rev-dyn-expr-${revFunctions[0].id}`);
+      }
+      insertIntoInput(lastRevInput, btn.getAttribute("data-rkey"));
+      syncRevolveMathBoxes();
+    }));
+    document.getElementById("btn-add-rev-fn").addEventListener("click", () => {
+      const idx = revFunctions.length;
+      const newItem = { id: revNextFnId++, expr: "", color: REV_FN_COLORS[idx % REV_FN_COLORS.length] };
+      revFunctions.push(newItem);
+      renderRevFunctionsList();
+      lastRevInput = document.getElementById(`rev-dyn-expr-${newItem.id}`);
+      syncRevolveMathBoxes();
     });
-    document.querySelectorAll(".rpad-key").forEach(btn => btn.addEventListener("click", () => { if (revAnimId) { cancelAnimationFrame(revAnimId); revAnimId = null; } insertIntoInput(lastRevInput, btn.getAttribute("data-rkey")); syncRevolveMathBoxes(); }));
-    document.getElementById("btn-toggle-rev-g").addEventListener("click", () => {
-      const row = document.getElementById("rev-g-row"), hidden = row.classList.toggle("hidden");
-      if (hidden) document.getElementById("rev-expr2").value = ""; else if (!document.getElementById("rev-expr2").value) document.getElementById("rev-expr2").value = "0.5*x";
-      updateRevolveScene();
-    });
+    renderRevFunctionsList();
     function updateRevCam() { if (!revCam) return; revCam.position.set(revOrbit.radius*Math.sin(revOrbit.phi)*Math.cos(revOrbit.theta), revOrbit.radius*Math.cos(revOrbit.phi), revOrbit.radius*Math.sin(revOrbit.phi)*Math.sin(revOrbit.theta)); revCam.lookAt(1.5,0,0); requestRenderRev(); }
     function requestRenderRev() { if (revRenderQueued || !revReady) return; revRenderQueued = true; requestAnimationFrame(() => { revRenderQueued = false; if (activeModule==="revolve" && revRenderer) revRenderer.render(revScene, revCam); }); }
     function initRevolve3DIfNeeded() {
@@ -6643,17 +6780,43 @@
       return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: colorHex, transparent: true, opacity: 0.88, side: THREE.DoubleSide, roughness: 0.4 }));
     }
 
+    function _getMultiCurveSliceAtX(x, parsedCurves) {
+      if (parsedCurves.length === 1) return getRegionSliceAtX(x, parsedCurves[0].spec, null, "ox");
+      if (parsedCurves.length === 2) return getRegionSliceAtX(x, parsedCurves[0].spec, parsedCurves[1].spec, "between");
+      // 3+ curves: take common enclosed envelope [min_y, max_y] across all valid curves at x
+      let yLo = Infinity, yHi = -Infinity, validCnt = 0;
+      for (const item of parsedCurves) {
+        const sl = getRegionSliceAtX(x, item.spec, null, "ox");
+        if (sl) {
+          yLo = Math.min(yLo, sl.yLo, sl.yHi);
+          yHi = Math.max(yHi, sl.yLo, sl.yHi);
+          validCnt++;
+        }
+      }
+      if (validCnt < 2 || yHi <= yLo + 1e-6) return null;
+      let rIn = 0, rOut = Math.max(Math.abs(yLo), Math.abs(yHi));
+      if (yLo * yHi > 0) rIn = Math.min(Math.abs(yLo), Math.abs(yHi));
+      return { yLo, yHi, height: yHi - yLo, rIn, rOut };
+    }
+
     function updateRevolveScene() {
-      const r1=document.getElementById("rev-expr").value.trim(), r2=document.getElementById("rev-expr2").value.trim();
-      let a=parseFloat(document.getElementById("rev-a").value), b=parseFloat(document.getElementById("rev-b").value);
-      const ang=parseFloat(document.getElementById("rev-angle-slider").value)||0; document.getElementById("rev-angle-val").textContent=`${Math.round(ang)}°`;
-      const c1 = evalCurveSpec(r1), c2 = r2 ? evalCurveSpec(r2) : null;
       syncRevolveMathBoxes();
+      let a = parseFloat(document.getElementById("rev-a").value), b = parseFloat(document.getElementById("rev-b").value);
+      const ang = parseFloat(document.getElementById("rev-angle-slider").value) || 0;
+      document.getElementById("rev-angle-val").textContent = `${Math.round(ang)}°`;
+      const parsedCurves = revFunctions
+        .map((fnItem, idx) => ({ ...fnItem, name: REV_FN_NAMES[idx] || `f${idx+1}`, spec: fnItem.expr.trim() ? evalCurveSpec(fnItem.expr.trim()) : null }))
+        .filter(c => c.spec);
+      const r1 = parsedCurves[0] ? parsedCurves[0].expr.trim() : "";
+      const r2 = parsedCurves[1] ? parsedCurves[1].expr.trim() : "";
+      const c1 = parsedCurves[0] ? parsedCurves[0].spec : null;
+      const c2 = parsedCurves[1] ? parsedCurves[1].spec : null;
+
       // ALWAYS clear previous 3D mesh first!
       if (revReady && revGroup) { while (revGroup.children.length > 0) revGroup.remove(revGroup.children[0]); }
 
-      if (!c1 || !Number.isFinite(a) || !Number.isFinite(b) || b <= a) {
-        document.getElementById("rev-result-box").innerHTML = `<div class="col-span-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">Nhập hàm <strong>f(x)</strong> hoặc phương trình ẩn (vd: <code>x² + y² = 9</code>, <code>x²/9 + y²/4 = 1</code>) và cận <strong>Từ x &lt; Đến x</strong>.</div>`;
+      if (!parsedCurves.length || !Number.isFinite(a) || !Number.isFinite(b) || b <= a) {
+        document.getElementById("rev-result-box").innerHTML = `<div class="col-span-2 p-2.5 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 text-center">Nhập hàm <strong>f(x)</strong> (hoặc bấm <strong>+ Thêm hàm</strong>) và cận <strong>Từ x &lt; Đến x</strong>.</div>`;
         document.getElementById("rev-steps").innerHTML = "";
         if (revReady) requestRenderRev();
         return;
@@ -6662,15 +6825,15 @@
       const combineMode = c2 ? "between" : "ox";
       const hasImp = c1.kind === "imp" || (c2 && c2.kind === "imp");
       const panels = hasImp ? 36 : 50;
-      const area = integrateGL(x => { const sl = getRegionSliceAtX(x, c1, c2, combineMode); return sl ? sl.height : 0; }, a, b, panels);
-      const volOverPi = integrateGL(x => { const sl = getRegionSliceAtX(x, c1, c2, combineMode); return sl ? (sl.rOut*sl.rOut - sl.rIn*sl.rIn) : 0; }, a, b, panels);
+      const area = integrateGL(x => { const sl = _getMultiCurveSliceAtX(x, parsedCurves); return sl ? sl.height : 0; }, a, b, panels);
+      const volOverPi = integrateGL(x => { const sl = _getMultiCurveSliceAtX(x, parsedCurves); return sl ? (sl.rOut*sl.rOut - sl.rIn*sl.rIn) : 0; }, a, b, panels);
       const vol = volOverPi * Math.PI;
 
-      // Sample contiguous profile slices of the active region (single curve OR common intersection of 2 curves!)
+      // Sample contiguous profile slices of the active region (1, 2, or N curves!)
       const steps = 68, dx = (b - a) / steps;
       const xs=[], rInArr=[], rOutArr=[], ptsTop=[], ptsBot=[];
       for (let i = 0; i <= steps; i++) {
-        const x = a + i * dx, sl = getRegionSliceAtX(x, c1, c2, combineMode);
+        const x = a + i * dx, sl = _getMultiCurveSliceAtX(x, parsedCurves);
         if (sl && sl.height > 1e-5) {
           xs.push(x);
           rInArr.push(Math.min(6, sl.rIn));
@@ -6695,9 +6858,21 @@
         if (revReady) requestRenderRev();
         return;
       }
-      // Draw exact upper & lower boundary curves of the revolved region
+      // Draw exact upper & lower boundary curves AND each individual entered curve in its own color
       revGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsTop), new THREE.LineBasicMaterial({color:0x38bdf8})));
       revGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(ptsBot), new THREE.LineBasicMaterial({color:0xfbbf24})));
+      if (parsedCurves.length > 2) {
+        parsedCurves.forEach(item => {
+          if (item.spec.kind === "fn") {
+            const cPts = [];
+            for (let i = 0; i <= steps; i++) {
+              const x = a + i * dx, y = item.spec.fn(x);
+              if (Number.isFinite(y) && Math.abs(y) < 12) cPts.push(new THREE.Vector3(x, y, 0.02));
+            }
+            if (cPts.length >= 2) revGroup.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(cPts), new THREE.LineBasicMaterial({ color: new THREE.Color(item.color) })));
+          }
+        });
+      }
 
       // Option A: 3D Disk / Washer Slicing (Xếp n lát đĩa tròn để hiểu bản chất V = π∫(R²-r²)dx!)
       if (revDisksMode && ang > 2) {
@@ -6765,8 +6940,8 @@
       updateRevolveScene();
     });
     document.querySelectorAll(".rev-preset").forEach(btn => btn.addEventListener("click", () => {
-      document.getElementById("rev-expr").value=btn.getAttribute("data-rev-f"); const g=btn.getAttribute("data-rev-g");
-      document.getElementById("rev-expr2").value=g; document.getElementById("rev-g-row").classList.toggle("hidden",!g);
+      const g = btn.getAttribute("data-rev-g");
+      setRevFunctionsFromExternal(g ? [btn.getAttribute("data-rev-f"), g] : [btn.getAttribute("data-rev-f")]);
       document.getElementById("rev-a").value=btn.getAttribute("data-rev-a"); document.getElementById("rev-b").value=btn.getAttribute("data-rev-b");
       document.getElementById("rev-angle-slider").value="270"; syncRevolveMathBoxes(); updateRevolveScene();
     }));
@@ -7414,11 +7589,61 @@
           return { faces, edges };
         }
 
+        // Unified resolvers so point-built objects AND equation-built objects (eqLine, eqPlane, eqSphere) work everywhere!
+        function _resolveBuiltLine(obj) {
+          if (!obj) return null;
+          if (obj.eqLine && Array.isArray(obj.eqLine.p0) && Array.isArray(obj.eqLine.u)) {
+            const p0 = obj.eqLine.p0.map(Number), u = obj.eqLine.u.map(Number);
+            if (Math.hypot(...u) > 1e-12) return { p0, u, nameA: obj.label };
+          }
+          const lPts = (obj.ptIds || []).map(id => pts.find(p => p.id === id)).filter(Boolean);
+          if (lPts.length === 2) {
+            const [A, B] = lPts;
+            const u = [B.x - A.x, B.y - A.y, B.z - A.z];
+            if (Math.hypot(...u) > 1e-12) return { p0: [A.x, A.y, A.z], u, nameA: A.name, nameB: B.name };
+          }
+          return null;
+        }
+        function _resolveBuiltPlane(obj) {
+          if (!obj) return null;
+          if (obj.eqPlane) {
+            const { A, B, C, D } = obj.eqPlane;
+            const n = [Number(A), Number(B), Number(C)], dVal = Number(D);
+            const n2 = n[0]*n[0] + n[1]*n[1] + n[2]*n[2];
+            if (n2 > 1e-12) {
+              const p0 = [-(dVal*n[0])/n2, -(dVal*n[1])/n2, -(dVal*n[2])/n2];
+              return { p0, n, D: dVal, label: obj.label };
+            }
+          }
+          const pPts = (obj.ptIds || []).map(id => pts.find(p => p.id === id)).filter(Boolean);
+          if (pPts.length === 3) {
+            const [P0, P1, P2] = pPts;
+            const a1 = [P1.x - P0.x, P1.y - P0.y, P1.z - P0.z];
+            const a2 = [P2.x - P0.x, P2.y - P0.y, P2.z - P0.z];
+            const n = [a1[1]*a2[2]-a1[2]*a2[1], a1[2]*a2[0]-a1[0]*a2[2], a1[0]*a2[1]-a1[1]*a2[0]];
+            if (Math.hypot(...n) > 1e-12) {
+              const D = -(n[0]*P0.x + n[1]*P0.y + n[2]*P0.z);
+              return { p0: [P0.x, P0.y, P0.z], n, D, label: obj.label, pts3: pPts };
+            }
+          }
+          return null;
+        }
+        const _fmtPlaneEqStr = (n, D) => `${fmtNum(n[0])}x ${n[1]>=0?"+":"−"} ${fmtNum(Math.abs(n[1]))}y ${n[2]>=0?"+":"−"} ${fmtNum(Math.abs(n[2]))}z ${D>=0?"+":"−"} ${fmtNum(Math.abs(D))} = 0`;
+        const _fmtLineParamStr = (p0, u) => {
+          const fp = (c0, du) => {
+            if (Math.abs(du) < 1e-9) return fmtNum(c0);
+            const s = du > 0 ? " + " : " − ";
+            const a = Math.abs(Math.abs(du) - 1) < 1e-9 ? "" : fmtNum(Math.abs(du));
+            return (Math.abs(c0) < 1e-9 ? (du < 0 ? "−" : "") : fmtNum(c0) + s) + a + "t";
+          };
+          return `x = ${fp(p0[0], u[0])}; y = ${fp(p0[1], u[1])}; z = ${fp(p0[2], u[2])}`;
+        };
+
         // Priority 0: Polyhedron Shape + Line OR Polyhedron Shape + Plane!
         if (selShapes.length === 1 && selLines.length === 1) {
-          const lPts = selLines[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (lPts.length === 2) {
-            const [A, B] = lPts, orig = [A.x, A.y, A.z], dir = [B.x-A.x, B.y-A.y, B.z-A.z];
+          const ln = _resolveBuiltLine(selLines[0]);
+          if (ln) {
+            const orig = ln.p0, dir = ln.u;
             const { faces } = _getShapeFacesAndEdges(selShapes[0]);
             const hits = [];
             const sub = (a,b) => [a[0]-b[0],a[1]-b[1],a[2]-b[2]];
@@ -7453,139 +7678,129 @@
             requestRender3D(); return;
           }
         } else if (selShapes.length === 1 && selPlanes.length === 1) {
-          const pPts = selPlanes[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (pPts.length === 3) {
-            const [P0, P1, P2] = pPts, a1=[P1.x-P0.x,P1.y-P0.y,P1.z-P0.z], a2=[P2.x-P0.x,P2.y-P0.y,P2.z-P0.z];
-            const n=[a1[1]*a2[2]-a1[2]*a2[1],a1[2]*a2[0]-a1[0]*a2[2],a1[0]*a2[1]-a1[1]*a2[0]], nLen=Math.hypot(...n);
-            if (nLen > 1e-9) {
-              const D = -(n[0]*P0.x+n[1]*P0.y+n[2]*P0.z), fP = q => n[0]*q[0]+n[1]*q[1]+n[2]*q[2]+D;
-              const { edges } = _getShapeFacesAndEdges(selShapes[0]), hits = [];
-              for (const [E1, E2] of edges) {
-                const v1 = fP(E1), v2 = fP(E2);
-                if (v1 * v2 <= 0 && Math.abs(v1 - v2) > 1e-8) {
-                  const t = -v1 / (v2 - v1), pt = [E1[0]+t*(E2[0]-E1[0]), E1[1]+t*(E2[1]-E1[1]), E1[2]+t*(E2[2]-E1[2])];
-                  if (hits.every(h => Math.hypot(h[0]-pt[0], h[1]-pt[1], h[2]-pt[2]) > 1e-3)) hits.push(pt);
-                }
+          const pl = _resolveBuiltPlane(selPlanes[0]);
+          if (pl) {
+            const { n, D } = pl, nLen = Math.hypot(...n);
+            const fP = q => n[0]*q[0]+n[1]*q[1]+n[2]*q[2]+D;
+            const { edges } = _getShapeFacesAndEdges(selShapes[0]), hits = [];
+            for (const [E1, E2] of edges) {
+              const v1 = fP(E1), v2 = fP(E2);
+              if (v1 * v2 <= 0 && Math.abs(v1 - v2) > 1e-8) {
+                const t = -v1 / (v2 - v1), pt = [E1[0]+t*(E2[0]-E1[0]), E1[1]+t*(E2[1]-E1[1]), E1[2]+t*(E2[2]-E1[2])];
+                if (hits.every(h => Math.hypot(h[0]-pt[0], h[1]-pt[1], h[2]-pt[2]) > 1e-3)) hits.push(pt);
               }
-              if (hits.length >= 3) {
-                const ctr = [hits.reduce((s,p)=>s+p[0],0)/hits.length, hits.reduce((s,p)=>s+p[1],0)/hits.length, hits.reduce((s,p)=>s+p[2],0)/hits.length];
-                const uAxis = [hits[0][0]-ctr[0], hits[0][1]-ctr[1], hits[0][2]-ctr[2]], uL = Math.hypot(...uAxis)||1;
-                const ux = [uAxis[0]/uL, uAxis[1]/uL, uAxis[2]/uL], nn = [n[0]/nLen, n[1]/nLen, n[2]/nLen];
-                const vy = [nn[1]*ux[2]-nn[2]*ux[1], nn[2]*ux[0]-nn[0]*ux[2], nn[0]*ux[1]-nn[1]*ux[0]];
-                hits.sort((a,b) => {
-                  const da=[a[0]-ctr[0],a[1]-ctr[1],a[2]-ctr[2]], db=[b[0]-ctr[0],b[1]-ctr[1],b[2]-ctr[2]];
-                  return Math.atan2(da[0]*vy[0]+da[1]*vy[1]+da[2]*vy[2], da[0]*ux[0]+da[1]*ux[1]+da[2]*ux[2]) - Math.atan2(db[0]*vy[0]+db[1]*vy[1]+db[2]*vy[2], db[0]*ux[0]+db[1]*ux[1]+db[2]*ux[2]);
-                });
-                let area = 0;
-                for (let i=0; i<hits.length; i++) {
-                  addLine3D(hits[i], hits[(i+1)%hits.length], 0xfbbf24, false);
-                  if (i>=1 && i<hits.length-1) {
-                    addTriFace3D(hits[0], hits[i], hits[i+1], 0xfbbf24, 0.52);
-                    const e1=[hits[i][0]-hits[0][0],hits[i][1]-hits[0][1],hits[i][2]-hits[0][2]], e2=[hits[i+1][0]-hits[0][0],hits[i+1][1]-hits[0][1],hits[i+1][2]-hits[0][2]];
-                    area += 0.5*Math.hypot(e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]);
-                  }
-                }
-                const kind = hits.length===3?"Tam giác":(hits.length===4?"Tứ giác":`Đa giác ${hits.length} cạnh`);
-                setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-amber-800">${selPlanes[0].label} cắt ${selShapes[0].label} tạo thiết diện ${kind} · S = ${fmtNum(area)}</div>`, [
-                  { head:`Tìm giao điểm của ${selPlanes[0].label} với các cạnh của ${selShapes[0].label}`, body:`Tìm được <strong>${hits.length}</strong> đỉnh thiết diện ⇒ Thiết diện là <strong>${kind}</strong>.` },
-                  { head:"Tính diện tích thiết diện bằng tổng diện tích các tam giác con", body:`<div class="math-display">S<sub>thiết diện</sub> = <strong class="text-blue-700">${fmtNum(area)}</strong> (≈ ${fmtDec7(area)})</div>` }
-                ]);
-              } else {
-                setGeoOutput(`<div class="math-display text-sm font-bold text-rose-700">${selPlanes[0].label} không cắt tạo thiết diện với ${selShapes[0].label}</div>`, []);
-              }
-              requestRender3D(); return;
             }
+            if (hits.length >= 3) {
+              const ctr = [hits.reduce((s,p)=>s+p[0],0)/hits.length, hits.reduce((s,p)=>s+p[1],0)/hits.length, hits.reduce((s,p)=>s+p[2],0)/hits.length];
+              const uAxis = [hits[0][0]-ctr[0], hits[0][1]-ctr[1], hits[0][2]-ctr[2]], uL = Math.hypot(...uAxis)||1;
+              const ux = [uAxis[0]/uL, uAxis[1]/uL, uAxis[2]/uL], nn = [n[0]/nLen, n[1]/nLen, n[2]/nLen];
+              const vy = [nn[1]*ux[2]-nn[2]*ux[1], nn[2]*ux[0]-nn[0]*ux[2], nn[0]*ux[1]-nn[1]*ux[0]];
+              hits.sort((a,b) => {
+                const da=[a[0]-ctr[0],a[1]-ctr[1],a[2]-ctr[2]], db=[b[0]-ctr[0],b[1]-ctr[1],b[2]-ctr[2]];
+                return Math.atan2(da[0]*vy[0]+da[1]*vy[1]+da[2]*vy[2], da[0]*ux[0]+da[1]*ux[1]+da[2]*ux[2]) - Math.atan2(db[0]*vy[0]+db[1]*vy[1]+db[2]*vy[2], db[0]*ux[0]+db[1]*ux[1]+db[2]*ux[2]);
+              });
+              let area = 0;
+              for (let i=0; i<hits.length; i++) {
+                addPoint3D(hits[i][0], hits[i][1], hits[i][2], 0xfbbf24, `T${i+1}`, null, true);
+                addLine3D(hits[i], hits[(i+1)%hits.length], 0xfbbf24, false);
+                if (i>=1 && i<hits.length-1) {
+                  addTriFace3D(hits[0], hits[i], hits[i+1], 0xfbbf24, 0.52);
+                  const e1=[hits[i][0]-hits[0][0],hits[i][1]-hits[0][1],hits[i][2]-hits[0][2]], e2=[hits[i+1][0]-hits[0][0],hits[i+1][1]-hits[0][1],hits[i+1][2]-hits[0][2]];
+                  area += 0.5*Math.hypot(e1[1]*e2[2]-e1[2]*e2[1], e1[2]*e2[0]-e1[0]*e2[2], e1[0]*e2[1]-e1[1]*e2[0]);
+                }
+              }
+              const kind = hits.length===3?"Tam giác":(hits.length===4?"Tứ giác":`Đa giác ${hits.length} cạnh`);
+              setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-amber-800">${selPlanes[0].label} cắt ${selShapes[0].label} tạo thiết diện ${kind} · S = ${fmtNum(area)}</div>`, [
+                { head:`Tìm giao điểm của ${selPlanes[0].label} (${_fmtPlaneEqStr(n, D)}) với các cạnh của ${selShapes[0].label}`, body:`Tìm được <strong>${hits.length}</strong> đỉnh thiết diện: ${hits.map((h,i)=>`T<sub>${i+1}</sub>(${fmtNum(h[0])}; ${fmtNum(h[1])}; ${fmtNum(h[2])})`).join(", ")} ⇒ Thiết diện là <strong>${kind}</strong>.` },
+                { head:"Tính diện tích thiết diện bằng tổng diện tích các tam giác con", body:`<div class="math-display">S<sub>thiết diện</sub> = <strong class="text-blue-700">${fmtNum(area)}</strong> (≈ ${fmtDec7(area)})</div>` }
+              ]);
+            } else {
+              setGeoOutput(`<div class="math-display text-sm font-bold text-rose-700">${selPlanes[0].label} không cắt tạo thiết diện với ${selShapes[0].label}</div>`, []);
+            }
+            requestRender3D(); return;
           }
         }
 
-        // Built Sphere + Built Plane Intersection OR Built Sphere + Point OR Single Selected Built Sphere!
+        // Built Sphere + Built Plane Intersection OR Built Sphere + Line OR Built Sphere + Point OR Single Selected Built Sphere!
         if (selSpheres.length === 1 && selPlanes.length === 1) {
-          const sp = _resolveBuiltSphere(selSpheres[0]), pPts = selPlanes[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (sp && pPts.length === 3) {
-            const [A, B, C] = pPts, ab=[B.x-A.x,B.y-A.y,B.z-A.z], ac=[C.x-A.x,C.y-A.y,C.z-A.z];
-            const n=[ab[1]*ac[2]-ab[2]*ac[1],ab[2]*ac[0]-ab[0]*ac[2],ab[0]*ac[1]-ab[1]*ac[0]], n2=n[0]*n[0]+n[1]*n[1]+n[2]*n[2];
-            if (n2 > 1e-12) {
-              const D = -(n[0]*A.x+n[1]*A.y+n[2]*A.z), val = n[0]*sp.cx+n[1]*sp.cy+n[2]*sp.cz+D, d = Math.abs(val)/Math.sqrt(n2), t = -val/n2;
-              const H = [sp.cx+t*n[0], sp.cy+t*n[1], sp.cz+t*n[2]];
-              const pH = addPoint3D(H[0],H[1],H[2],0x34d399,"H",null,true); addLine3D([sp.cx,sp.cy,sp.cz],H,0xf472b6,true);
-              if (d < sp.R - 1e-6) {
-                const rc = Math.sqrt(Math.max(0, sp.R*sp.R - d*d));
-                if (renderEngine === "webgl" && pH) {
-                  const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1), toThree(n[0],n[1],n[2]).normalize());
-                  const ring = new THREE.Mesh(new THREE.TorusGeometry(rc, 0.055, 14, 64), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
-                  ring.position.copy(pH); ring.quaternion.copy(q); dynamicGroup.add(ring);
-                }
-                setGeoOutput(`<div class="math-display text-sm sm:text-base"><strong>${selPlanes[0].label} cắt ${selSpheres[0].label}</strong> theo đường tròn (C) tâm <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>, bán kính <strong class="text-indigo-700">r = ${fmtNum(rc)}</strong></div>`, [
-                  { head:"Công thức tính khoảng cách từ tâm I đến mặt phẳng", body:`<div class="math-display">d(I, (P)) = ${fracExprHTML("|Ax<sub>I</sub> + By<sub>I</sub> + Cz<sub>I</sub> + D|", sqrtHTML("A<sup>2</sup> + B<sup>2</sup> + C<sup>2</sup>"))} = ${fracExprHTML(`|${fmtNum(val)}|`, sqrtHTML(fmtNum(n2)))} = <strong>${fmtNum(d)}</strong></div>` },
-                  { head:"So sánh d với R & áp dụng công thức Pitago tìm bán kính r", body:`<div class="math-display">Vì d = ${fmtNum(d)} &lt; R = ${fmtNum(sp.R)} ⇒ r = ${sqrtHTML("R<sup>2</sup> − d<sup>2</sup>")} = ${sqrtHTML(`${fmtNum(sp.R*sp.R)} − ${fmtNum(d*d)}`)} = <strong class="text-blue-700">${fmtNum(rc)}</strong></div>` },
-                  { head:"Tìm tâm đường tròn giao tuyến H (hình chiếu của I lên mặt phẳng)", body:`<div class="math-display">t = −${fracExprHTML(fmtNum(val), fmtNum(n2))} = ${fmtNum(t)} ⇒ <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>` }
-                ]);
-              } else {
-                const status = Math.abs(d - sp.R) <= 1e-6 ? "Tiếp xúc tại H" : "Không cắt nhau (d > R)";
-                setGeoOutput(`<div class="math-display text-sm sm:text-base"><strong>${status}</strong> · d(I, ${selPlanes[0].label}) = ${fmtNum(d)}, R = ${fmtNum(sp.R)}</div>`, [
-                  { head:"Tính khoảng cách từ tâm I tới mặt phẳng", body:`<div class="math-display">d = ${fracExprHTML(`|${fmtNum(val)}|`, sqrtHTML(fmtNum(n2)))} = <strong>${fmtNum(d)}</strong>, so sánh với R = <strong>${fmtNum(sp.R)}</strong> ⇒ <strong>${status}</strong>.</div>` }
-                ]);
+          const sp = _resolveBuiltSphere(selSpheres[0]), pl = _resolveBuiltPlane(selPlanes[0]);
+          if (sp && pl) {
+            const { n, D } = pl, n2 = n[0]*n[0]+n[1]*n[1]+n[2]*n[2];
+            const val = n[0]*sp.cx+n[1]*sp.cy+n[2]*sp.cz+D, d = Math.abs(val)/Math.sqrt(n2), t = -val/n2;
+            const H = [sp.cx+t*n[0], sp.cy+t*n[1], sp.cz+t*n[2]];
+            const pH = addPoint3D(H[0],H[1],H[2],0x34d399,"H",null,true); addLine3D([sp.cx,sp.cy,sp.cz],H,0xf472b6,true);
+            if (d < sp.R - 1e-6) {
+              const rc = Math.sqrt(Math.max(0, sp.R*sp.R - d*d));
+              if (renderEngine === "webgl" && pH) {
+                const q = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1), toThree(n[0],n[1],n[2]).normalize());
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(rc, 0.055, 14, 64), new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xf59e0b, emissiveIntensity: 0.5 }));
+                ring.position.copy(pH); ring.quaternion.copy(q); dynamicGroup.add(ring);
               }
-              requestRender3D(); return;
+              setGeoOutput(`<div class="math-display text-sm sm:text-base"><strong>${selPlanes[0].label} cắt ${selSpheres[0].label}</strong> theo đường tròn (C) tâm <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>, bán kính <strong class="text-indigo-700">r = ${fmtNum(rc)}</strong></div>`, [
+                { head:"Phương trình mặt phẳng & công thức khoảng cách từ tâm I", body:`<div class="math-display">${selPlanes[0].label}: ${_fmtPlaneEqStr(n, D)}</div><div class="math-display mt-1">d(I, (P)) = ${fracExprHTML("|Ax<sub>I</sub> + By<sub>I</sub> + Cz<sub>I</sub> + D|", sqrtHTML("A<sup>2</sup> + B<sup>2</sup> + C<sup>2</sup>"))} = ${fracExprHTML(`|${fmtNum(val)}|`, sqrtHTML(fmtNum(n2)))} = <strong>${fmtNum(d)}</strong></div>` },
+                { head:"So sánh d với R & áp dụng công thức Pitago tìm bán kính r", body:`<div class="math-display">Vì d = ${fmtNum(d)} &lt; R = ${fmtNum(sp.R)} ⇒ r = ${sqrtHTML("R<sup>2</sup> − d<sup>2</sup>")} = ${sqrtHTML(`${fmtNum(sp.R*sp.R)} − ${fmtNum(d*d)}`)} = <strong class="text-blue-700">${fmtNum(rc)}</strong></div>` },
+                { head:"Tìm tâm đường tròn giao tuyến H (hình chiếu của I lên mặt phẳng)", body:`<div class="math-display">t = −${fracExprHTML(fmtNum(val), fmtNum(n2))} = ${fmtNum(t)} ⇒ <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>` }
+              ]);
+            } else {
+              const status = Math.abs(d - sp.R) <= 1e-6 ? "Tiếp xúc tại H" : "Không cắt nhau (d > R)";
+              setGeoOutput(`<div class="math-display text-sm sm:text-base"><strong>${status}</strong> · d(I, ${selPlanes[0].label}) = ${fmtNum(d)}, R = ${fmtNum(sp.R)}</div>`, [
+                { head:"Tính khoảng cách từ tâm I tới mặt phẳng", body:`<div class="math-display">d = ${fracExprHTML(`|${fmtNum(val)}|`, sqrtHTML(fmtNum(n2)))} = <strong>${fmtNum(d)}</strong>, so sánh với R = <strong>${fmtNum(sp.R)}</strong> ⇒ <strong>${status}</strong>.</div>` }
+              ]);
             }
+            requestRender3D(); return;
           }
         } else if (selLines.length === 1 && selSpheres.length === 1) {
-          const sp = _resolveBuiltSphere(selSpheres[0]), lPts = selLines[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (sp && lPts.length === 2) {
-            const [A, B] = lPts, u = [B.x-A.x, B.y-A.y, B.z-A.z], u2 = u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
-            if (u2 > 1e-12) {
-              const ai = [sp.cx-A.x, sp.cy-A.y, sp.cz-A.z], tH = (ai[0]*u[0]+ai[1]*u[1]+ai[2]*u[2])/u2;
-              const H = [A.x+tH*u[0], A.y+tH*u[1], A.z+tH*u[2]], d = Math.hypot(sp.cx-H[0], sp.cy-H[1], sp.cz-H[2]);
-              addPoint3D(H[0],H[1],H[2],0x34d399,"H",null,true); addLine3D([sp.cx,sp.cy,sp.cz],H,0xf472b6,true);
-              if (d < sp.R - 1e-6) {
-                const halfChord = Math.sqrt(Math.max(0, sp.R*sp.R - d*d)), uLen = Math.sqrt(u2), dt = halfChord / uLen;
-                const M1 = [H[0]-dt*u[0], H[1]-dt*u[1], H[2]-dt*u[2]], M2 = [H[0]+dt*u[0], H[1]+dt*u[1], H[2]+dt*u[2]];
-                addPoint3D(M1[0],M1[1],M1[2],0xfbbf24,"M₁",null,true); addPoint3D(M2[0],M2[1],M2[2],0xfbbf24,"M₂",null,true);
-                addLine3D(M1,M2,0xfbbf24,false);
-                setGeoOutput(`<div class="space-y-1"><div class="math-display text-sm sm:text-base font-extrabold text-emerald-700">${selLines[0].label} cắt ${selSpheres[0].label} tại 2 điểm · Dây cung M₁M₂ = ${fmtNum(2*halfChord)}</div><div class="text-xs text-slate-700 math-display">d(I, d) = ${fmtNum(d)} &lt; R = ${fmtNum(sp.R)} · M₁(${fmtNum(M1[0])}; ${fmtNum(M1[1])}; ${fmtNum(M1[2])}) · M₂(${fmtNum(M2[0])}; ${fmtNum(M2[1])}; ${fmtNum(M2[2])})</div></div>`, [
-                  { head:`Tìm vectơ chỉ phương ${vecHTML("u")} và hình chiếu H của tâm I lên ${selLines[0].label}`, body:`<div class="math-display">${vecHTML("u")} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])}) · t<sub>H</sub> = ${fracExprHTML(`${vecHTML("AI")} · ${vecHTML("u")}`, `|${vecHTML("u")}|<sup>2</sup>`)} = ${fmtNum(tH)} ⇒ H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</div>` },
-                  { head:"Tính khoảng cách d(I, d) = IH và so sánh với R", body:`<div class="math-display">d(I, d) = IH = <strong>${fmtNum(d)}</strong> &lt; R = <strong>${fmtNum(sp.R)}</strong> ⇒ Đường thẳng cắt mặt cầu tại 2 điểm phân biệt M₁, M₂.</div>` },
-                  { head:"Áp dụng định lý Pitago tính dây cung & tọa độ giao điểm", body:`<div class="math-display">M₁M₂ = 2${sqrtHTML("R<sup>2</sup> − d<sup>2</sup>")} = 2${sqrtHTML(`${fmtNum(sp.R*sp.R)} − ${fmtNum(d*d)}`)} = <strong class="text-blue-700">${fmtNum(2*halfChord)}</strong></div><div class="math-display mt-1">• M₁(${fmtNum(M1[0])}; ${fmtNum(M1[1])}; ${fmtNum(M1[2])}) &nbsp; ; &nbsp; M₂(${fmtNum(M2[0])}; ${fmtNum(M2[1])}; ${fmtNum(M2[2])})</div>` }
-                ]);
-              } else if (Math.abs(d - sp.R) <= 1e-6) {
-                setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-amber-700">${selLines[0].label} tiếp xúc ${selSpheres[0].label} tại H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</div>`, [
-                  { head:"Tính khoảng cách d(I, d) = IH", body:`<div class="math-display">d(I, d) = <strong>${fmtNum(d)}</strong> = R = <strong>${fmtNum(sp.R)}</strong> ⇒ Đường thẳng là tiếp tuyến của mặt cầu tại tiếp điểm <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>.</div>` }
-                ]);
-              } else {
-                setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-rose-700">${selLines[0].label} không cắt ${selSpheres[0].label} (d = ${fmtNum(d)} &gt; R = ${fmtNum(sp.R)})</div>`, [
-                  { head:"Tính khoảng cách d(I, d) = IH và so sánh với R", body:`<div class="math-display">Hình chiếu H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])}) ⇒ d(I, d) = IH = <strong>${fmtNum(d)}</strong> &gt; R = <strong>${fmtNum(sp.R)}</strong> ⇒ Không có điểm chung.</div>` }
-                ]);
-              }
-              requestRender3D(); return;
+          const sp = _resolveBuiltSphere(selSpheres[0]), ln = _resolveBuiltLine(selLines[0]);
+          if (sp && ln) {
+            const A = ln.p0, u = ln.u, u2 = u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
+            const ai = [sp.cx-A[0], sp.cy-A[1], sp.cz-A[2]], tH = (ai[0]*u[0]+ai[1]*u[1]+ai[2]*u[2])/u2;
+            const H = [A[0]+tH*u[0], A[1]+tH*u[1], A[2]+tH*u[2]], d = Math.hypot(sp.cx-H[0], sp.cy-H[1], sp.cz-H[2]);
+            addPoint3D(H[0],H[1],H[2],0x34d399,"H",null,true); addLine3D([sp.cx,sp.cy,sp.cz],H,0xf472b6,true);
+            if (d < sp.R - 1e-6) {
+              const halfChord = Math.sqrt(Math.max(0, sp.R*sp.R - d*d)), uLen = Math.sqrt(u2), dt = halfChord / uLen;
+              const M1 = [H[0]-dt*u[0], H[1]-dt*u[1], H[2]-dt*u[2]], M2 = [H[0]+dt*u[0], H[1]+dt*u[1], H[2]+dt*u[2]];
+              addPoint3D(M1[0],M1[1],M1[2],0xfbbf24,"M₁",null,true); addPoint3D(M2[0],M2[1],M2[2],0xfbbf24,"M₂",null,true);
+              addLine3D(M1,M2,0xfbbf24,false);
+              setGeoOutput(`<div class="space-y-1"><div class="math-display text-sm sm:text-base font-extrabold text-emerald-700">${selLines[0].label} cắt ${selSpheres[0].label} tại 2 điểm · Dây cung M₁M₂ = ${fmtNum(2*halfChord)}</div><div class="text-xs text-slate-700 math-display">d(I, d) = ${fmtNum(d)} &lt; R = ${fmtNum(sp.R)} · M₁(${fmtNum(M1[0])}; ${fmtNum(M1[1])}; ${fmtNum(M1[2])}) · M₂(${fmtNum(M2[0])}; ${fmtNum(M2[1])}; ${fmtNum(M2[2])})</div></div>`, [
+                { head:`Phương trình tham số ${selLines[0].label} & hình chiếu H của tâm I`, body:`<div class="math-display">${_fmtLineParamStr(A, u)}</div><div class="math-display mt-1">${vecHTML("u")} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])}) · t<sub>H</sub> = ${fmtNum(tH)} ⇒ H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</div>` },
+                { head:"Tính khoảng cách d(I, d) = IH và so sánh với R", body:`<div class="math-display">d(I, d) = IH = <strong>${fmtNum(d)}</strong> &lt; R = <strong>${fmtNum(sp.R)}</strong> ⇒ Đường thẳng cắt mặt cầu tại 2 điểm phân biệt M₁, M₂.</div>` },
+                { head:"Áp dụng định lý Pitago tính dây cung & tọa độ giao điểm", body:`<div class="math-display">M₁M₂ = 2${sqrtHTML("R<sup>2</sup> − d<sup>2</sup>")} = <strong class="text-blue-700">${fmtNum(2*halfChord)}</strong></div><div class="math-display mt-1">• M₁(${fmtNum(M1[0])}; ${fmtNum(M1[1])}; ${fmtNum(M1[2])}) &nbsp; ; &nbsp; M₂(${fmtNum(M2[0])}; ${fmtNum(M2[1])}; ${fmtNum(M2[2])})</div>` }
+              ]);
+            } else if (Math.abs(d - sp.R) <= 1e-6) {
+              setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-amber-700">${selLines[0].label} tiếp xúc ${selSpheres[0].label} tại H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</div>`, [
+                { head:"Tính khoảng cách d(I, d) = IH", body:`<div class="math-display">d(I, d) = <strong>${fmtNum(d)}</strong> = R = <strong>${fmtNum(sp.R)}</strong> ⇒ Đường thẳng là tiếp tuyến của mặt cầu tại tiếp điểm <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>.</div>` }
+              ]);
+            } else {
+              setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold text-rose-700">${selLines[0].label} không cắt ${selSpheres[0].label} (d = ${fmtNum(d)} &gt; R = ${fmtNum(sp.R)})</div>`, [
+                { head:"Tính khoảng cách d(I, d) = IH và so sánh với R", body:`<div class="math-display">Hình chiếu H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])}) ⇒ d(I, d) = IH = <strong>${fmtNum(d)}</strong> &gt; R = <strong>${fmtNum(sp.R)}</strong> ⇒ Không có điểm chung.</div>` }
+              ]);
             }
+            requestRender3D(); return;
           }
         } else if (selLines.length === 1 && selPlanes.length === 1) {
-          const lPts = selLines[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          const pPts = selPlanes[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (lPts.length === 2 && pPts.length === 3) {
-            const [A, B] = lPts, u = [B.x-A.x, B.y-A.y, B.z-A.z], uLen = Math.hypot(...u);
-            const [P0, P1, P2] = pPts, p01=[P1.x-P0.x,P1.y-P0.y,P1.z-P0.z], p02=[P2.x-P0.x,P2.y-P0.y,P2.z-P0.z];
-            const n = [p01[1]*p02[2]-p01[2]*p02[1], p01[2]*p02[0]-p01[0]*p02[2], p01[0]*p02[1]-p01[1]*p02[0]], nLen = Math.hypot(...n);
-            if (uLen > 1e-9 && nLen > 1e-9) {
-              const D = -(n[0]*P0.x + n[1]*P0.y + n[2]*P0.z), un = u[0]*n[0]+u[1]*n[1]+u[2]*n[2], valA = n[0]*A.x+n[1]*A.y+n[2]*A.z+D;
-              const sinA = Math.min(1, Math.abs(un)/(uLen*nLen)), ang = (Math.asin(sinA)*180)/Math.PI;
-              if (Math.abs(un) > 1e-9) {
-                const tK = -valA / un, K = [A.x+tK*u[0], A.y+tK*u[1], A.z+tK*u[2]];
-                addPoint3D(K[0],K[1],K[2],0xfbbf24,"K",null,true);
-                setGeoOutput(`<div class="space-y-1"><div class="math-display text-sm sm:text-base font-extrabold text-blue-700">${selLines[0].label} cắt ${selPlanes[0].label} tại K(${fmtNum(K[0])}; ${fmtNum(K[1])}; ${fmtNum(K[2])})</div><div class="text-xs text-slate-700 math-display">Góc giữa đường và mặt: α ≈ <strong>${fmtDec7(ang)}°</strong> (sin α = ${fmtNum(sinA)})</div></div>`, [
-                  { head:`Xác định vectơ chỉ phương ${vecHTML("u")} và pháp tuyến ${vecHTML("n")}`, body:`<div class="math-display">${vecHTML("u")} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])}) · ${vecHTML("n")} = (${fmtNum(n[0])}; ${fmtNum(n[1])}; ${fmtNum(n[2])})</div>` },
-                  { head:"Giải phương trình tham số tìm giao điểm K", body:`<div class="math-display">Thế phương trình tham số ${selLines[0].label} vào ${selPlanes[0].label} ⇒ t = ${fracExprHTML(`−(${fmtNum(valA)})`, fmtNum(un))} = ${fmtNum(tK)} ⇒ <strong>K(${fmtNum(K[0])}; ${fmtNum(K[1])}; ${fmtNum(K[2])})</strong></div>` },
-                  { head:"Công thức góc giữa đường thẳng và mặt phẳng", body:`<div class="math-display">sin α = ${fracExprHTML(`|${vecHTML("u")} · ${vecHTML("n")}|`, `|${vecHTML("u")}| · |${vecHTML("n")}|`)} = ${fmtNum(sinA)} ⇒ α ≈ <strong>${fmtDec7(ang)}°</strong></div>` }
-                ]);
-              } else {
-                const dist = Math.abs(valA)/nLen, isIn = dist < 1e-7;
-                setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold ${isIn?"text-emerald-700":"text-amber-700"}">${selLines[0].label} ${isIn?"nằm TRONG":"SONG SONG với"} ${selPlanes[0].label} · d = ${fmtNum(dist)}</div>`, [
-                  { head:`Kiểm tra tích vô hướng ${vecHTML("u")} · ${vecHTML("n")}`, body:`<div class="math-display">${vecHTML("u")} · ${vecHTML("n")} = 0 ⇒ Đường thẳng song song hoặc nằm trong mặt phẳng.</div>` },
-                  { head:`Tính khoảng cách từ điểm ${A.name} ∈ ${selLines[0].label} đến ${selPlanes[0].label}`, body:`<div class="math-display">d(${A.name}, ${selPlanes[0].label}) = ${fracExprHTML(`|${fmtNum(valA)}|`, fmtNum(nLen))} = <strong>${fmtNum(dist)}</strong> ⇒ <strong>${isIn?"Nằm trong mặt phẳng":"Song song"}</strong>.</div>` }
-                ]);
-              }
-              requestRender3D(); return;
+          const ln = _resolveBuiltLine(selLines[0]), pl = _resolveBuiltPlane(selPlanes[0]);
+          if (ln && pl) {
+            const A = ln.p0, u = ln.u, uLen = Math.hypot(...u);
+            const { n, D } = pl, nLen = Math.hypot(...n);
+            const un = u[0]*n[0]+u[1]*n[1]+u[2]*n[2], valA = n[0]*A[0]+n[1]*A[1]+n[2]*A[2]+D;
+            const sinA = Math.min(1, Math.abs(un)/(uLen*nLen)), ang = (Math.asin(sinA)*180)/Math.PI;
+            if (Math.abs(un) > 1e-9) {
+              const tK = -valA / un, K = [A[0]+tK*u[0], A[1]+tK*u[1], A[2]+tK*u[2]];
+              addPoint3D(K[0],K[1],K[2],0xfbbf24,"K",null,true);
+              addLine3D(A, K, 0xfbbf24, true);
+              setGeoOutput(`<div class="space-y-1"><div class="math-display text-sm sm:text-base font-extrabold text-blue-700">${selLines[0].label} cắt ${selPlanes[0].label} tại K(${fmtNum(K[0])}; ${fmtNum(K[1])}; ${fmtNum(K[2])})</div><div class="text-xs text-slate-700 math-display">Góc giữa đường và mặt: α ≈ <strong>${fmtDec7(ang)}°</strong> (sin α = ${fmtNum(sinA)})</div></div>`, [
+                { head:`Xác định phương trình đường thẳng ${selLines[0].label} và mặt phẳng ${selPlanes[0].label}`, body:`<div class="math-display">• ${selLines[0].label}: ${_fmtLineParamStr(A, u)} &nbsp;(VTCP ${vecHTML("u")} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])}))</div><div class="math-display mt-1">• ${selPlanes[0].label}: ${_fmtPlaneEqStr(n, D)} &nbsp;(VTPT ${vecHTML("n")} = (${fmtNum(n[0])}; ${fmtNum(n[1])}; ${fmtNum(n[2])}))</div>` },
+                { head:"Thế phương trình tham số vào phương trình mặt phẳng để tìm t", body:`<div class="math-display">(${fmtNum(n[0])})(${fmtNum(A[0])} + ${fmtNum(u[0])}t) + (${fmtNum(n[1])})(${fmtNum(A[1])} + ${fmtNum(u[1])}t) + (${fmtNum(n[2])})(${fmtNum(A[2])} + ${fmtNum(u[2])}t) ${D>=0?"+":"−"} ${fmtNum(Math.abs(D))} = 0</div><div class="math-display mt-1">⇔ (${fmtNum(un)})t + (${fmtNum(valA)}) = 0 ⇒ t = ${fracExprHTML(`−(${fmtNum(valA)})`, fmtNum(un))} = <strong>${fmtNum(tK)}</strong> ⇒ Giao điểm <strong>K(${fmtNum(K[0])}; ${fmtNum(K[1])}; ${fmtNum(K[2])})</strong></div>` },
+                { head:"Tính góc giữa đường thẳng và mặt phẳng (SGK Toán 12)", body:`<div class="math-display">sin α = ${fracExprHTML(`|${vecHTML("u")} · ${vecHTML("n")}|`, `|${vecHTML("u")}| · |${vecHTML("n")}|`)} = ${fracExprHTML(fmtNum(Math.abs(un)), `${fmtNum(uLen)} · ${fmtNum(nLen)}`)} = ${fmtNum(sinA)} ⇒ α ≈ <strong>${fmtDec7(ang)}°</strong></div>` }
+              ]);
+            } else {
+              const dist = Math.abs(valA)/nLen, isIn = dist < 1e-7;
+              setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold ${isIn?"text-emerald-700":"text-amber-700"}">${selLines[0].label} ${isIn?"nằm TRONG":"SONG SONG với"} ${selPlanes[0].label} · d = ${fmtNum(dist)}</div>`, [
+                { head:`Kiểm tra tích vô hướng ${vecHTML("u")} · ${vecHTML("n")}`, body:`<div class="math-display">${vecHTML("u")} · ${vecHTML("n")} = (${fmtNum(u[0])})(${fmtNum(n[0])}) + (${fmtNum(u[1])})(${fmtNum(n[1])}) + (${fmtNum(u[2])})(${fmtNum(n[2])}) = 0 ⇒ Đường thẳng song song hoặc nằm trong mặt phẳng (góc α = 0°).</div>` },
+                { head:`Lấy điểm M₀(${fmtNum(A[0])}; ${fmtNum(A[1])}; ${fmtNum(A[2])}) ∈ ${selLines[0].label} tính khoảng cách đến ${selPlanes[0].label}`, body:`<div class="math-display">d(M₀, ${selPlanes[0].label}) = ${fracExprHTML(`|${fmtNum(valA)}|`, fmtNum(nLen))} = <strong>${fmtNum(dist)}</strong> ⇒ <strong>${isIn?"Đường thẳng nằm trong mặt phẳng":"Đường thẳng song song mặt phẳng"}</strong>.</div>` }
+              ]);
             }
+            requestRender3D(); return;
           }
         } else if (selSpheres.length === 2) {
           const s1 = _resolveBuiltSphere(selSpheres[0]), s2 = _resolveBuiltSphere(selSpheres[1]);
@@ -7644,78 +7859,115 @@
 
         // Priority 1: Interactive Pairwise Measurement (Point + Line, Point + Plane, 2 Lines, 2 Planes!)
         if (sel.length === 1 && selLines.length === 1) {
-          const M = sel[0], lPts = selLines[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (lPts.length === 2) {
-            const [A, B] = lPts, u = [B.x-A.x, B.y-A.y, B.z-A.z], u2 = u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
-            if (u2 > 1e-12) {
-              const am = [M.x-A.x, M.y-A.y, M.z-A.z], t = (am[0]*u[0]+am[1]*u[1]+am[2]*u[2])/u2;
-              const H = [A.x+t*u[0], A.y+t*u[1], A.z+t*u[2]], dist = Math.hypot(M.x-H[0], M.y-H[1], M.z-H[2]);
-              addPoint3D(H[0], H[1], H[2], 0x34d399, "H", null, true);
-              addLine3D([M.x,M.y,M.z], H, 0xf472b6, true);
-              setGeoOutput(
-                `<div class="math-display text-base"><strong>d(${M.name}, ${selLines[0].label}) = ${fmtNum(dist)}</strong> · Hình chiếu <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>`,
-                [
-                  { head:`Xác định vectơ chỉ phương của ${selLines[0].label}`, body:`${vecHTML('u')} = ${vecHTML(A.name+B.name)} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])})` },
-                  { head:`Tìm hình chiếu vuông góc H của ${M.name} lên ${selLines[0].label}`, body:`t = (${vecHTML(A.name+M.name)} · ${vecHTML('u')}) / |${vecHTML('u')}|² = ${fmtNum(t)} ⇒ H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})` },
-                  { head:`Tính khoảng cách d(${M.name}, ${selLines[0].label}) = ${M.name}H`, body:`d = ${sqrtHTML('(x<sub>M</sub> − x<sub>H</sub>)<sup>2</sup> + (y<sub>M</sub> − y<sub>H</sub>)<sup>2</sup> + (z<sub>M</sub> − z<sub>H</sub>)<sup>2</sup>')} = <strong>${fmtNum(dist)}</strong>` }
-                ]
-              );
-              requestRender3D(); return;
-            }
+          const M = sel[0], ln = _resolveBuiltLine(selLines[0]);
+          if (ln) {
+            const A = ln.p0, u = ln.u, u2 = u[0]*u[0]+u[1]*u[1]+u[2]*u[2];
+            const am = [M.x-A[0], M.y-A[1], M.z-A[2]], t = (am[0]*u[0]+am[1]*u[1]+am[2]*u[2])/u2;
+            const H = [A[0]+t*u[0], A[1]+t*u[1], A[2]+t*u[2]], dist = Math.hypot(M.x-H[0], M.y-H[1], M.z-H[2]);
+            addPoint3D(H[0], H[1], H[2], 0x34d399, "H", null, true);
+            addLine3D([M.x,M.y,M.z], H, 0xf472b6, true);
+            setGeoOutput(
+              `<div class="math-display text-base"><strong>d(${M.name}, ${selLines[0].label}) = ${fmtNum(dist)}</strong> · Hình chiếu <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>`,
+              [
+                { head:`Xác định điểm đi qua M₀ và vectơ chỉ phương của ${selLines[0].label}`, body:`M₀(${fmtNum(A[0])}; ${fmtNum(A[1])}; ${fmtNum(A[2])}) · ${vecHTML('u')} = (${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])})` },
+                { head:`Tìm hình chiếu vuông góc H của ${M.name} lên ${selLines[0].label}`, body:`t = (${vecHTML('M₀'+M.name)} · ${vecHTML('u')}) / |${vecHTML('u')}|² = ${fmtNum(t)} ⇒ H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})` },
+                { head:`Tính khoảng cách d(${M.name}, ${selLines[0].label}) = ${M.name}H`, body:`d = ${sqrtHTML('(x<sub>M</sub> − x<sub>H</sub>)<sup>2</sup> + (y<sub>M</sub> − y<sub>H</sub>)<sup>2</sup> + (z<sub>M</sub> − z<sub>H</sub>)<sup>2</sup>')} = <strong>${fmtNum(dist)}</strong>` }
+              ]
+            );
+            requestRender3D(); return;
           }
         } else if (sel.length === 1 && selPlanes.length === 1) {
-          const M = sel[0], pPts = selPlanes[0].ptIds.map(id => pts.find(p=>p.id===id)).filter(Boolean);
-          if (pPts.length === 3) {
-            const [A, B, C] = pPts, ab=[B.x-A.x,B.y-A.y,B.z-A.z], ac=[C.x-A.x,C.y-A.y,C.z-A.z];
-            const n = [ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0]];
-            const n2 = n[0]*n[0]+n[1]*n[1]+n[2]*n[2];
-            if (n2 > 1e-12) {
-              const D = -(n[0]*A.x + n[1]*A.y + n[2]*A.z), val = n[0]*M.x + n[1]*M.y + n[2]*M.z + D;
-              const dist = Math.abs(val)/Math.sqrt(n2), t = -val/n2, H = [M.x+t*n[0], M.y+t*n[1], M.z+t*n[2]];
-              addPoint3D(H[0], H[1], H[2], 0x34d399, "H", null, true);
-              addLine3D([M.x,M.y,M.z], H, 0xf472b6, true);
-              setGeoOutput(
-                `<div class="math-display text-base"><strong>d(${M.name}, ${selPlanes[0].label}) = ${fmtNum(dist)}</strong> · <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>`,
-                [
-                  { head:`Tính hai vectơ chỉ phương của mặt phẳng ${selPlanes[0].label}`, body:`${vecHTML(A.name+B.name)} = (${fmtNum(B.x)}−${fmtNum(A.x)}; ${fmtNum(B.y)}−${fmtNum(A.y)}; ${fmtNum(B.z)}−${fmtNum(A.z)}) = <strong>(${fmtNum(ab[0])}; ${fmtNum(ab[1])}; ${fmtNum(ab[2])})</strong><br/>${vecHTML(A.name+C.name)} = (${fmtNum(C.x)}−${fmtNum(A.x)}; ${fmtNum(C.y)}−${fmtNum(A.y)}; ${fmtNum(C.z)}−${fmtNum(A.z)}) = <strong>(${fmtNum(ac[0])}; ${fmtNum(ac[1])}; ${fmtNum(ac[2])})</strong>` },
-                  { head:`Tính tích có hướng tìm vectơ pháp tuyến ${vecHTML('n')} = [${vecHTML(A.name+B.name)}, ${vecHTML(A.name+C.name)}]`, body:`• x = (${fmtNum(ab[1])})(${fmtNum(ac[2])}) − (${fmtNum(ab[2])})(${fmtNum(ac[1])}) = <strong>${fmtNum(n[0])}</strong><br/>• y = (${fmtNum(ab[2])})(${fmtNum(ac[0])}) − (${fmtNum(ab[0])})(${fmtNum(ac[2])}) = <strong>${fmtNum(n[1])}</strong><br/>• z = (${fmtNum(ab[0])})(${fmtNum(ac[1])}) − (${fmtNum(ab[1])})(${fmtNum(ac[0])}) = <strong>${fmtNum(n[2])}</strong><br/>⇒ Phương trình ${selPlanes[0].label}: <strong>${fmtNum(n[0])}x ${n[1]>=0?"+":"−"} ${fmtNum(Math.abs(n[1]))}y ${n[2]>=0?"+":"−"} ${fmtNum(Math.abs(n[2]))}z ${D>=0?"+":"−"} ${fmtNum(Math.abs(D))} = 0</strong>` },
-                  { head:`Thay tọa độ ${M.name}(${fmtNum(M.x)}; ${fmtNum(M.y)}; ${fmtNum(M.z)}) vào công thức khoảng cách`, body:`• Tử số: |(${fmtNum(n[0])})(${fmtNum(M.x)}) + (${fmtNum(n[1])})(${fmtNum(M.y)}) + (${fmtNum(n[2])})(${fmtNum(M.z)}) + (${fmtNum(D)})| = <strong>${fmtNum(Math.abs(val))}</strong><br/>• Mẫu số: |${vecHTML('n')}| = ${sqrtHTML(`(${fmtNum(n[0])})<sup>2</sup> + (${fmtNum(n[1])})<sup>2</sup> + (${fmtNum(n[2])})<sup>2</sup>`)} = ${sqrtHTML(fmtNum(n2))} = <strong>${fmtNum(Math.sqrt(n2))}</strong><br/>⇒ <span class="math-display">d(${M.name}, ${selPlanes[0].label}) = ${fracExprHTML(fmtNum(Math.abs(val)), fmtNum(Math.sqrt(n2)))} = <strong class="text-blue-700">${fmtNum(dist)}</strong></span>` },
-                  { head:`Giải tham số t tìm hình chiếu vuông góc H`, body:`Đường thẳng qua ${M.name} vuông góc ${selPlanes[0].label}: x = ${fmtNum(M.x)} + ${fmtNum(n[0])}t, y = ${fmtNum(M.y)} + ${fmtNum(n[1])}t, z = ${fmtNum(M.z)} + ${fmtNum(n[2])}t.<br/>Thế vào ${selPlanes[0].label} ⇒ t = −(${fmtNum(val)})/${fmtNum(n2)} = <strong>${fmtNum(t)}</strong> ⇒ <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>` }
-                ]
-              );
-              requestRender3D(); return;
-            }
+          const M = sel[0], pl = _resolveBuiltPlane(selPlanes[0]);
+          if (pl) {
+            const { n, D } = pl, n2 = n[0]*n[0]+n[1]*n[1]+n[2]*n[2];
+            const val = n[0]*M.x + n[1]*M.y + n[2]*M.z + D;
+            const dist = Math.abs(val)/Math.sqrt(n2), t = -val/n2, H = [M.x+t*n[0], M.y+t*n[1], M.z+t*n[2]];
+            addPoint3D(H[0], H[1], H[2], 0x34d399, "H", null, true);
+            addLine3D([M.x,M.y,M.z], H, 0xf472b6, true);
+            setGeoOutput(
+              `<div class="math-display text-base"><strong>d(${M.name}, ${selPlanes[0].label}) = ${fmtNum(dist)}</strong> · <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong></div>`,
+              [
+                { head:`Phương trình mặt phẳng ${selPlanes[0].label} và vectơ pháp tuyến`, body:`${selPlanes[0].label}: <strong>${_fmtPlaneEqStr(n, D)}</strong> · ${vecHTML('n')} = (${fmtNum(n[0])}; ${fmtNum(n[1])}; ${fmtNum(n[2])})` },
+                { head:`Thay tọa độ ${M.name}(${fmtNum(M.x)}; ${fmtNum(M.y)}; ${fmtNum(M.z)}) vào công thức khoảng cách (SGK Toán 12)`, body:`d(${M.name}, ${selPlanes[0].label}) = ${fracExprHTML(fmtNum(Math.abs(val)), sqrtHTML(fmtNum(n2)))} = <strong class="text-blue-700">${fmtNum(dist)}</strong>` },
+                { head:`Tìm hình chiếu vuông góc H của ${M.name} lên ${selPlanes[0].label}`, body:`t = −(${fmtNum(val)}) / ${fmtNum(n2)} = <strong>${fmtNum(t)}</strong> ⇒ <strong>H(${fmtNum(H[0])}; ${fmtNum(H[1])}; ${fmtNum(H[2])})</strong>` }
+              ]
+            );
+            requestRender3D(); return;
           }
         } else if (selLines.length === 2) {
-          const p1 = selLines[0].ptIds.map(id=>pts.find(p=>p.id===id)).filter(Boolean), p2 = selLines[1].ptIds.map(id=>pts.find(p=>p.id===id)).filter(Boolean);
-          if (p1.length===2 && p2.length===2) {
-            const A1=[p1[0].x,p1[0].y,p1[0].z], u1=[p1[1].x-p1[0].x,p1[1].y-p1[0].y,p1[1].z-p1[0].z];
-            const A2=[p2[0].x,p2[0].y,p2[0].z], u2=[p2[1].x-p2[0].x,p2[1].y-p2[0].y,p2[1].z-p2[0].z];
+          const l1 = _resolveBuiltLine(selLines[0]), l2 = _resolveBuiltLine(selLines[1]);
+          if (l1 && l2) {
+            const A1 = l1.p0, u1 = l1.u, A2 = l2.p0, u2 = l2.u;
             const cr=[u1[1]*u2[2]-u1[2]*u2[1],u1[2]*u2[0]-u1[0]*u2[2],u1[0]*u2[1]-u1[1]*u2[0]], crLen=Math.hypot(cr[0],cr[1],cr[2]), a12=[A2[0]-A1[0],A2[1]-A1[1],A2[2]-A1[2]];
-            let dist=0, kind="";
-            if (crLen>1e-9) { dist=Math.abs(cr[0]*a12[0]+cr[1]*a12[1]+cr[2]*a12[2])/crLen; kind=dist<1e-9?"Cắt nhau":"Chéo nhau"; }
-            else { const u1L=Math.hypot(u1[0],u1[1],u1[2])||1, pcr=[a12[1]*u1[2]-a12[2]*u1[1],a12[2]*u1[0]-a12[0]*u1[2],a12[0]*u1[1]-a12[1]*u1[0]]; dist=Math.hypot(pcr[0],pcr[1],pcr[2])/u1L; kind=dist<1e-9?"Trùng nhau":"Song song"; }
-            setGeoOutput(`<div class="math-display text-base"><strong>d(${selLines[0].label}, ${selLines[1].label}) = ${fmtNum(dist)}</strong> <span class="text-xs ml-1 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${kind}</span></div>`, [
-              { head:"Vectơ chỉ phương 2 đường thẳng", body:`${vecHTML('u<sub>1</sub>')} = (${fmtNum(u1[0])}; ${fmtNum(u1[1])}; ${fmtNum(u1[2])}) · ${vecHTML('u<sub>2</sub>')} = (${fmtNum(u2[0])}; ${fmtNum(u2[1])}; ${fmtNum(u2[2])})` },
-              { head:"Tích có hướng [${vecHTML('u<sub>1</sub>')}, ${vecHTML('u<sub>2</sub>')}] & tích hỗn tạp", body:`[${vecHTML('u<sub>1</sub>')}, ${vecHTML('u<sub>2</sub>')}] = (${fmtNum(cr[0])}; ${fmtNum(cr[1])}; ${fmtNum(cr[2])}) ⇒ Vị trí tương đối: <strong>${kind}</strong>` },
-              { head:"Khoảng cách giữa 2 đường thẳng", body:`d = |[${vecHTML('u<sub>1</sub>')}, ${vecHTML('u<sub>2</sub>')}] · ${vecHTML('A<sub>1</sub>A<sub>2</sub>')}| / |[${vecHTML('u<sub>1</sub>')}, ${vecHTML('u<sub>2</sub>')}]| = <strong>${fmtNum(dist)}</strong>` }
+            const l1L = Math.hypot(...u1), l2L = Math.hypot(...u2);
+            const cosA = Math.min(1, Math.abs(u1[0]*u2[0]+u1[1]*u2[1]+u1[2]*u2[2])/(l1L*l2L));
+            const ang = (Math.acos(cosA)*180)/Math.PI;
+            let dist=0, kind="", interHtml="";
+            if (crLen>1e-9) {
+              dist = Math.abs(cr[0]*a12[0]+cr[1]*a12[1]+cr[2]*a12[2])/crLen;
+              if (dist < 1e-6) {
+                kind = "Cắt nhau";
+                // Solve A1 + t*u1 = A2 + s*u2 using cr = u1 x u2 -> t = ([A2-A1, u2] . cr) / |cr|^2
+                const c2 = [a12[1]*u2[2]-a12[2]*u2[1], a12[2]*u2[0]-a12[0]*u2[2], a12[0]*u2[1]-a12[1]*u2[0]];
+                const tI = (c2[0]*cr[0]+c2[1]*cr[1]+c2[2]*cr[2])/(crLen*crLen);
+                const K = [A1[0]+tI*u1[0], A1[1]+tI*u1[1], A1[2]+tI*u1[2]];
+                addPoint3D(K[0], K[1], K[2], 0xfbbf24, "K", null, true);
+                interHtml = ` · Giao điểm <strong>K(${fmtNum(K[0])}; ${fmtNum(K[1])}; ${fmtNum(K[2])})</strong>`;
+              } else { kind = "Chéo nhau"; }
+            } else {
+              const pcr=[a12[1]*u1[2]-a12[2]*u1[1],a12[2]*u1[0]-a12[0]*u1[2],a12[0]*u1[1]-a12[1]*u1[0]];
+              dist=Math.hypot(pcr[0],pcr[1],pcr[2])/l1L;
+              kind=dist<1e-6?"Trùng nhau":"Song song";
+            }
+            setGeoOutput(`<div class="space-y-1"><div class="math-display text-base"><strong>d(${selLines[0].label}, ${selLines[1].label}) = ${fmtNum(dist)}</strong> <span class="text-xs ml-1 px-2 py-0.5 rounded bg-indigo-100 text-indigo-800">${kind}</span>${interHtml}</div><div class="text-xs text-slate-700 math-display">Góc(${selLines[0].label}, ${selLines[1].label}) ≈ <strong>${fmtDec7(ang)}°</strong> (cos φ = ${fmtNum(cosA)})</div></div>`, [
+              { head:"Vectơ chỉ phương và phương trình tham số 2 đường thẳng", body:`<div class="math-display">• ${selLines[0].label}: ${_fmtLineParamStr(A1, u1)} · ${vecHTML('u<sub>1</sub>')} = (${fmtNum(u1[0])}; ${fmtNum(u1[1])}; ${fmtNum(u1[2])})</div><div class="math-display mt-1">• ${selLines[1].label}: ${_fmtLineParamStr(A2, u2)} · ${vecHTML('u<sub>2</sub>')} = (${fmtNum(u2[0])}; ${fmtNum(u2[1])}; ${fmtNum(u2[2])})</div>` },
+              { head:"Xét vị trí tương đối bằng tích có hướng & tích hỗn tạp", body:`[${vecHTML('u<sub>1</sub>')}, ${vecHTML('u<sub>2</sub>')}] = (${fmtNum(cr[0])}; ${fmtNum(cr[1])}; ${fmtNum(cr[2])}) ⇒ Vị trí tương đối: <strong>${kind}</strong>${interHtml}` },
+              { head:"Khoảng cách & góc giữa hai đường thẳng", body:`<div class="math-display">d = <strong>${fmtNum(dist)}</strong> &nbsp;·&nbsp; cos φ = ${fracExprHTML(`|${vecHTML('u<sub>1</sub>')}·${vecHTML('u<sub>2</sub>')}|`, `|${vecHTML('u<sub>1</sub>')}||${vecHTML('u<sub>2</sub>')}|`)} = ${fmtNum(cosA)} ⇒ φ ≈ <strong>${fmtDec7(ang)}°</strong></div>` }
             ]);
             requestRender3D(); return;
           }
         } else if (selPlanes.length === 2) {
-          const p1 = selPlanes[0].ptIds.map(id=>pts.find(p=>p.id===id)).filter(Boolean), p2 = selPlanes[1].ptIds.map(id=>pts.find(p=>p.id===id)).filter(Boolean);
-          if (p1.length===3 && p2.length===3) {
-            const norm = ([A,B,C]) => { const ab=[B.x-A.x,B.y-A.y,B.z-A.z], ac=[C.x-A.x,C.y-A.y,C.z-A.z]; return [ab[1]*ac[2]-ab[2]*ac[1], ab[2]*ac[0]-ab[0]*ac[2], ab[0]*ac[1]-ab[1]*ac[0]]; };
-            const n1 = norm(p1), n2 = norm(p2), l1 = Math.hypot(...n1), l2 = Math.hypot(...n2);
-            if (l1 > 1e-9 && l2 > 1e-9) {
-              const cosA = Math.min(1, Math.abs(n1[0]*n2[0]+n1[1]*n2[1]+n1[2]*n2[2]) / (l1*l2));
-              const ang = (Math.acos(cosA) * 180) / Math.PI;
-              setGeoOutput(`<div class="math-display text-base"><strong>Góc(${selPlanes[0].label}, ${selPlanes[1].label}) ≈ ${fmtDec7(ang)}°</strong> · cos φ = ${fmtNum(cosA)}</div>`, [
-                { head:"Hai vectơ pháp tuyến", body:`${vecHTML('n<sub>1</sub>')} = (${fmtNum(n1[0])}; ${fmtNum(n1[1])}; ${fmtNum(n1[2])}) · ${vecHTML('n<sub>2</sub>')} = (${fmtNum(n2[0])}; ${fmtNum(n2[1])}; ${fmtNum(n2[2])})` },
-                { head:"Tính góc giữa hai mặt phẳng", body:`cos φ = |${vecHTML('n<sub>1</sub>')}·${vecHTML('n<sub>2</sub>')}| / (|${vecHTML('n<sub>1</sub>')}|·|${vecHTML('n<sub>2</sub>')}|) = ${fmtNum(cosA)} ⇒ φ ≈ <strong>${fmtDec7(ang)}°</strong>` }
+          const pl1 = _resolveBuiltPlane(selPlanes[0]), pl2 = _resolveBuiltPlane(selPlanes[1]);
+          if (pl1 && pl2) {
+            const n1 = pl1.n, n2 = pl2.n, l1 = Math.hypot(...n1), l2 = Math.hypot(...n2);
+            const dot12 = n1[0]*n2[0]+n1[1]*n2[1]+n1[2]*n2[2];
+            const cosA = Math.min(1, Math.abs(dot12) / (l1*l2));
+            const ang = (Math.acos(cosA) * 180) / Math.PI;
+            const u = [n1[1]*n2[2]-n1[2]*n2[1], n1[2]*n2[0]-n1[0]*n2[2], n1[0]*n2[1]-n1[1]*n2[0]];
+            const uL = Math.hypot(...u);
+            if (uL > 1e-7) {
+              // Compute a point M0 on the intersection line Δ of (P1) & (P2) by solving 2x2 on largest component of u
+              let M0 = [0, 0, 0];
+              const ax = Math.abs(u[0]), ay = Math.abs(u[1]), az = Math.abs(u[2]);
+              if (az >= ax && az >= ay) {
+                const det = n1[0]*n2[1] - n1[1]*n2[0];
+                M0 = [(-pl1.D*n2[1] + pl2.D*n1[1])/det, (-n1[0]*pl2.D + n2[0]*pl1.D)/det, 0];
+              } else if (ay >= ax && ay >= az) {
+                const det = n1[0]*n2[2] - n1[2]*n2[0];
+                M0 = [(-pl1.D*n2[2] + pl2.D*n1[2])/det, 0, (-n1[0]*pl2.D + n2[0]*pl1.D)/det];
+              } else {
+                const det = n1[1]*n2[2] - n1[2]*n2[1];
+                M0 = [0, (-pl1.D*n2[2] + pl2.D*n1[2])/det, (-n1[1]*pl2.D + n2[1]*pl1.D)/det];
+              }
+              const s = 9 / uL;
+              addPoint3D(M0[0], M0[1], M0[2], 0xfbbf24, "M₀", null, true);
+              addLine3D([M0[0]-s*u[0], M0[1]-s*u[1], M0[2]-s*u[2]], [M0[0]+s*u[0], M0[1]+s*u[1], M0[2]+s*u[2]], 0xfbbf24, false);
+              setGeoOutput(`<div class="space-y-1"><div class="math-display text-sm sm:text-base font-extrabold text-blue-700">${selPlanes[0].label} cắt ${selPlanes[1].label} · Góc φ ≈ ${fmtDec7(ang)}°</div><div class="text-xs text-slate-700 math-display">Giao tuyến Δ: ${_fmtLineParamStr(M0, u)} &nbsp;(cos φ = ${fmtNum(cosA)})</div></div>`, [
+                { head:"Phương trình tổng quát và vectơ pháp tuyến hai mặt phẳng", body:`<div class="math-display">• ${selPlanes[0].label}: ${_fmtPlaneEqStr(n1, pl1.D)} · ${vecHTML('n<sub>1</sub>')} = (${fmtNum(n1[0])}; ${fmtNum(n1[1])}; ${fmtNum(n1[2])})</div><div class="math-display mt-1">• ${selPlanes[1].label}: ${_fmtPlaneEqStr(n2, pl2.D)} · ${vecHTML('n<sub>2</sub>')} = (${fmtNum(n2[0])}; ${fmtNum(n2[1])}; ${fmtNum(n2[2])})</div>` },
+                { head:"Tìm giao tuyến Δ = (P₁) ∩ (P₂) bằng tích có hướng [n₁, n₂]", body:`<div class="math-display">• VTCP giao tuyến: ${vecHTML('u')} = [${vecHTML('n<sub>1</sub>')}, ${vecHTML('n<sub>2</sub>')}] = <strong>(${fmtNum(u[0])}; ${fmtNum(u[1])}; ${fmtNum(u[2])})</strong></div><div class="math-display mt-1">• Điểm chung: M₀(<strong>${fmtNum(M0[0])}; ${fmtNum(M0[1])}; ${fmtNum(M0[2])}</strong>) ⇒ PT tham số Δ: <strong>${_fmtLineParamStr(M0, u)}</strong></div>` },
+                { head:"Tính góc giữa hai mặt phẳng (SGK Toán 12)", body:`<div class="math-display">cos φ = ${fracExprHTML(`|${vecHTML('n<sub>1</sub>')} · ${vecHTML('n<sub>2</sub>')}|`, `|${vecHTML('n<sub>1</sub>')}| · |${vecHTML('n<sub>2</sub>')}|`)} = ${fracExprHTML(fmtNum(Math.abs(dot12)), `${fmtNum(l1)} · ${fmtNum(l2)}`)} = ${fmtNum(cosA)} ⇒ φ ≈ <strong>${fmtDec7(ang)}°</strong></div>` }
               ]);
-              requestRender3D(); return;
+            } else {
+              // Parallel or coincident planes!
+              const P0 = pl1.p0;
+              const dist = Math.abs(n2[0]*P0[0] + n2[1]*P0[1] + n2[2]*P0[2] + pl2.D) / l2;
+              const same = dist < 1e-7;
+              setGeoOutput(`<div class="math-display text-sm sm:text-base font-extrabold ${same?"text-emerald-700":"text-amber-700"}">${selPlanes[0].label} ${same?"TRÙNG":"SONG SONG"} ${selPlanes[1].label} · d = ${fmtNum(dist)} (φ = 0°)</div>`, [
+                { head:"Kiểm tra hai vectơ pháp tuyến cùng phương", body:`<div class="math-display">[${vecHTML('n<sub>1</sub>')}, ${vecHTML('n<sub>2</sub>')}] = (0; 0; 0) ⇒ Hai mặt phẳng song song hoặc trùng nhau (góc φ = 0°).</div>` },
+                { head:"Tính khoảng cách giữa hai mặt phẳng", body:`<div class="math-display">Chọn điểm M₀(${fmtNum(P0[0])}; ${fmtNum(P0[1])}; ${fmtNum(P0[2])}) ∈ ${selPlanes[0].label} ⇒ d(${selPlanes[0].label}, ${selPlanes[1].label}) = <strong>${fmtNum(dist)}</strong> ⇒ <strong>${same?"Trùng nhau":"Song song"}</strong>.</div>` }
+              ]);
             }
+            requestRender3D(); return;
           }
         }
 
@@ -8111,16 +8363,16 @@
       document.querySelectorAll(".rev-add-shape").forEach(btn => {
         btn.addEventListener("click", () => {
           const expr = btn.getAttribute("data-rev-add");
-          const fInp = document.getElementById("rev-expr");
-          const gInp = document.getElementById("rev-expr2");
-          const gRow = document.getElementById("rev-g-row");
           const aInp = document.getElementById("rev-a");
           const bInp = document.getElementById("rev-b");
-          if (!fInp.value.trim()) {
-            fInp.value = expr;
+          if (revFunctions.length === 1 && !revFunctions[0].expr.trim()) {
+            setRevFunctionsFromExternal([expr]);
           } else {
-            gRow.classList.remove("hidden");
-            gInp.value = expr;
+            const newItem = { id: revNextFnId++, expr, color: REV_FN_COLORS[revFunctions.length % REV_FN_COLORS.length] };
+            revFunctions.push(newItem);
+            renderRevFunctionsList();
+            lastRevInput = document.getElementById(`rev-dyn-expr-${newItem.id}`);
+            syncRevolveMathBoxes();
           }
           if (!aInp.value.trim()) aInp.value = "-3";
           if (!bInp.value.trim()) bInp.value = "3";
