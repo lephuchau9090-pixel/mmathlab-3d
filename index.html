@@ -472,6 +472,7 @@
           S⇔D: <span id="sd-mode-text">Gốc</span>
         </button>
         <button id="btn-open-tips" type="button" title="Mẹo giải nhanh" class="px-2 py-1 min-h-[32px] rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-700 border border-amber-300 cursor-pointer">💡</button>
+        <button id="btn-open-feedback" type="button" title="Góp ý & Báo lỗi gửi thẳng cho tác giả" class="px-2 py-1 min-h-[32px] rounded-lg text-[11px] font-bold bg-blue-50 hover:bg-blue-100 text-blue-700 border border-blue-200 cursor-pointer inline-flex items-center gap-1">💬 <span class="hidden md:inline">Góp ý</span></button>
         <button id="btn-lite-mode" type="button" title="Chế độ nhẹ" class="px-2 py-1 min-h-[32px] rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700 border border-slate-200 cursor-pointer inline-flex items-center gap-1">
           <span id="lite-dot" class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="lite-label" class="hidden sm:inline">Chuẩn</span>
@@ -713,7 +714,7 @@
 
             <div class="flex-1 flex flex-col justify-center py-1">
               <div id="lcd-expr" class="math-display text-[17px] sm:text-[18px] font-bold overflow-x-auto tracking-tight"></div>
-              <div id="lcd-result" class="math-display justify-end text-lg sm:text-xl font-extrabold overflow-x-auto mt-0.5"></div>
+              <div id="lcd-result" class="math-display justify-end flex-wrap text-right text-base sm:text-lg font-extrabold overflow-x-auto max-w-full leading-snug mt-0.5"></div>
             </div>
 
             <!-- Integrated Bottom LCD Quick Action Strip -->
@@ -1539,6 +1540,76 @@
   </main>
 
   <!-- Complete 5-Chapter Math Formula Handbook Modal (From All 5 Reference Sheets!) -->
+  <!-- Modal Góp ý & Báo lỗi (Gửi thẳng về Gmail tác giả kèm vị trí & ảnh chụp lỗi) -->
+  <div id="feedback-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="w-full sm:max-w-md max-h-[92vh] overflow-y-auto bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl border border-slate-200">
+      <div class="px-4 py-3 bg-gradient-to-r from-blue-600 to-indigo-600 text-white flex items-center justify-between sticky top-0 z-10">
+        <div>
+          <h2 class="text-sm font-extrabold leading-tight">💬 Góp ý & Báo lỗi MathLab 3D</h2>
+          <p class="text-[11px] text-blue-100">Gửi tin nhắn + ảnh chụp lỗi trực tiếp về Gmail tác giả</p>
+        </div>
+        <button id="btn-close-feedback" type="button" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white font-bold flex items-center justify-center cursor-pointer">✕</button>
+      </div>
+      <form id="feedback-form" class="p-4 space-y-3 text-xs text-slate-800">
+        <div>
+          <label class="block font-bold text-slate-700 mb-1.5">Chủ đề góp ý:</label>
+          <div id="fb-type-group" class="grid grid-cols-2 gap-1.5">
+            <button type="button" data-fbtype="Báo lỗi" class="fb-type-btn py-1.5 px-2 rounded-xl font-bold bg-blue-600 text-white border border-blue-600 cursor-pointer">🐞 Báo lỗi</button>
+            <button type="button" data-fbtype="Sai kết quả toán" class="fb-type-btn py-1.5 px-2 rounded-xl font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">🧮 Sai kết quả toán</button>
+            <button type="button" data-fbtype="Đề xuất tính năng" class="fb-type-btn py-1.5 px-2 rounded-xl font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">💡 Đề xuất tính năng</button>
+            <button type="button" data-fbtype="Góp ý khác" class="fb-type-btn py-1.5 px-2 rounded-xl font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer">💬 Góp ý khác</button>
+          </div>
+        </div>
+        <div>
+          <label for="fb-location" class="block font-bold text-slate-700 mb-1">Vị trí gặp lỗi / mục cần góp ý:</label>
+          <select id="fb-location" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs font-medium">
+            <option value="Đồ thị 2D & Bảng biến thiên">📈 Đồ thị 2D & Bảng biến thiên</option>
+            <option value="Máy tính fx-580VN X">🧮 Máy tính fx-580VN X (COMP / lim / dⁿ/dxⁿ / ∫...)</option>
+            <option value="Tích phân 3D (Xoay quanh Ox/Oy)">🌀 Tích phân 3D (Xoay quanh Ox/Oy)</option>
+            <option value="Hình học không gian Oxyz 3D">🧊 Hình học không gian Oxyz 3D</option>
+            <option value="Hình học phẳng 2D (Định lý)">📐 Hình học phẳng 2D (Tự nhận định lý)</option>
+            <option value="Giao diện chung / Tốc độ / Khác">🌐 Giao diện chung / Tốc độ / Khác</option>
+          </select>
+        </div>
+        <div>
+          <label for="fb-sender" class="block font-bold text-slate-700 mb-1">Tên hoặc Email của bạn <span class="font-normal text-slate-400">(không bắt buộc)</span></label>
+          <input id="fb-sender" type="text" placeholder="VD: Minh Anh / minhanh@gmail.com" class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs" />
+        </div>
+        <div>
+          <label for="fb-message" class="block font-bold text-slate-700 mb-1">Nội dung góp ý / mô tả lỗi <span class="text-rose-500">*</span></label>
+          <textarea id="fb-message" rows="3" required placeholder="Mô tả lỗi bạn gặp, phép tính bấm chưa ra, hoặc tính năng bạn muốn thêm..." class="w-full px-3 py-2 rounded-xl border border-slate-300 focus:border-blue-500 focus:ring-2 focus:ring-blue-100 outline-none text-xs resize-y"></textarea>
+        </div>
+        <div>
+          <label class="block font-bold text-slate-700 mb-1">Ảnh chụp màn hình báo lỗi <span class="font-normal text-slate-400">(tùy chọn · hỗ trợ dán Ctrl+V)</span></label>
+          <label for="fb-image-input" class="flex items-center justify-center gap-2 w-full py-2.5 px-3 rounded-xl border-2 border-dashed border-slate-300 hover:border-blue-400 bg-slate-50 hover:bg-blue-50/40 text-slate-600 font-semibold cursor-pointer transition-colors">
+            <span>🖼️</span>
+            <span id="fb-image-label">Chọn ảnh từ máy hoặc chụp màn hình...</span>
+          </label>
+          <input id="fb-image-input" type="file" accept="image/png,image/jpeg,image/webp,image/gif" class="hidden" />
+          <div id="fb-image-preview-wrap" class="hidden mt-2 relative rounded-xl border border-slate-200 bg-slate-50 p-1.5 flex items-center gap-2.5">
+            <img id="fb-image-preview" src="" alt="Ảnh lỗi" class="w-16 h-16 object-cover rounded-lg border border-slate-200 bg-white shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div id="fb-image-name" class="font-bold text-slate-700 truncate text-[11px]"></div>
+              <div id="fb-image-size" class="text-[10px] text-slate-500"></div>
+            </div>
+            <button id="btn-remove-fb-image" type="button" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold text-[11px] cursor-pointer shrink-0">✕ Xóa</button>
+          </div>
+        </div>
+        <label class="flex items-start gap-2 p-2 rounded-xl bg-slate-50 border border-slate-200 cursor-pointer select-none">
+          <input id="fb-attach-ctx" type="checkbox" checked class="mt-0.5 accent-blue-600" />
+          <span class="text-[11px] text-slate-600 leading-snug">Tự động đính kèm <strong>biểu thức & chế độ đang mở</strong> để tác giả tái hiện lỗi nhanh hơn.</span>
+        </label>
+        <div id="fb-status" class="hidden rounded-xl p-2.5 text-xs font-medium"></div>
+        <div class="flex items-center justify-end gap-2 pt-1">
+          <button id="btn-cancel-feedback" type="button" class="px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold cursor-pointer">Đóng</button>
+          <button id="btn-submit-feedback" type="submit" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-700 text-white font-bold shadow-sm cursor-pointer inline-flex items-center gap-1.5">
+            <span>📩 Gửi góp ý</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
   <div id="tips-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
     <div class="w-full sm:max-w-3xl max-h-[86vh] bg-white border border-slate-200 rounded-t-3xl sm:rounded-3xl shadow-2xl flex flex-col overflow-hidden">
       <div class="px-4 py-3 border-b border-slate-100 flex items-center justify-between bg-amber-50/80">
@@ -1721,6 +1792,9 @@
     let exactMode = true, lastAnsValue = 0, shiftActive = false, alphaActive = false, angleUnit = "RAD";
     function _angIn(v) { return angleUnit === "DEG" ? (v * Math.PI) / 180 : (angleUnit === "GRA" ? (v * Math.PI) / 200 : v); }
     function _angOut(v) { return angleUnit === "DEG" ? (v * 180) / Math.PI : (angleUnit === "GRA" ? (v * 200) / Math.PI : v); }
+    function _rnd(v) { return Number(Number(v).toFixed(4)); }
+    function _pol(x, y) { const r = Math.hypot(x, y); const th = _angOut(Math.atan2(y, x)); casioVars.x = r; casioVars.y = th; return r; }
+    function _rec(r, th) { const rad = _angIn(th); const x = r * Math.cos(rad), y = r * Math.sin(rad); casioVars.x = x; casioVars.y = y; return x; }
     function _nroot(n, v) { if (!Number.isFinite(n) || Math.abs(n) < 1e-12) return NaN; if (v < 0 && Math.abs(n - Math.round(n)) < 1e-9 && Math.abs(Math.round(n)) % 2 === 1) return -Math.pow(-v, 1 / n); return Math.pow(v, 1 / n); }
     function _logbase(a, b) { if (a <= 0 || Math.abs(a - 1) < 1e-12 || b <= 0) return NaN; return Math.log(b) / Math.log(a); }
     function _fact(n) { n = Math.round(n); if (n < 0 || n > 170) return NaN; let r = 1; for (let i = 2; i <= n; i++) r *= i; return r; }
@@ -2373,13 +2447,15 @@
       expr = expr.replace(/\bpi(?=[xyzm(])/g, "pi*");
       expr = expr.replace(/\bm(?=[xyz(])/g, "m*").replace(/\b([xyz])(?=m\b)/g, "$1*").replace(/\b([xyz])(?=[xyz]\b)/g, "$1*").replace(/\b([xyz])\(/g, "$1*(");
       expr = expr.replace(/\^/g, "**");
+      // Fix JS SyntaxError on unary minus before exponentiation (e.g. -x**2 -> -(x**2), -2**3 -> -(2**3))
+      expr = expr.replace(/(^|[+\-*/(,\s])-\s*([a-z0-9_.]+|\([^()]+\))\s*\*\*\s*(\([^()]+\)|[+-]?[a-z0-9_.]+)/gi, "$1-($2**$3)");
       for (const [re, rep] of [
         [/\basin\b/g, "_asin"], [/\bacos\b/g, "_acos"], [/\batan\b/g, "_atan"],
         [/\bsin\b/g, "_sin"], [/\bcos\b/g, "_cos"], [/\btan\b/g, "_tan"],
         [/\bnroot\b/g, "_nroot"], [/\blogbase\b/g, "_logbase"],
         [/\bcbrt\b/g, "Math.cbrt"], [/\bsqrt\b/g, "Math.sqrt"], [/\babs\b/g, "Math.abs"],
         [/\blog\b/g, "Math.log10"], [/\bln\b/g, "Math.log"], [/\bexp\b/g, "Math.exp"],
-        [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"],
+        [/\bfact\b/g, "_fact"], [/\bncr\b/g, "_nCr"], [/\bnpr\b/g, "_nPr"], [/\brnd\b/g, "_rnd"], [/\bpol\b/g, "_pol"], [/\brec\b/g, "_rec"],
         [/\bpi\b/g, "Math.PI"], [/\be\b/g, "Math.E"]
       ]) expr = expr.replace(re, rep);
       // Auto-balance missing closing parens so typing sin(pi/2 works immediately
@@ -2647,6 +2723,194 @@
     });
     const tipsModal = document.getElementById("tips-modal");
     document.getElementById("btn-open-tips").addEventListener("click", () => tipsModal.classList.remove("hidden"));
+
+    // ================= MỤC GÓP Ý & BÁO LỖI GỬI THẲNG GMAIL (KÈM VỊ TRÍ + ẢNH CHỤP LỖI) =================
+    (() => {
+      const FB_TARGET_EMAIL = "lephuchau9090@gmail.com";
+      const fbModal = document.getElementById("feedback-modal");
+      const fbForm = document.getElementById("feedback-form");
+      const fbStatus = document.getElementById("fb-status");
+      const fbSubmit = document.getElementById("btn-submit-feedback");
+      const fbLocation = document.getElementById("fb-location");
+      const fbImgInput = document.getElementById("fb-image-input");
+      const fbImgLabel = document.getElementById("fb-image-label");
+      const fbPreviewWrap = document.getElementById("fb-image-preview-wrap");
+      const fbPreviewImg = document.getElementById("fb-image-preview");
+      const fbImgName = document.getElementById("fb-image-name");
+      const fbImgSize = document.getElementById("fb-image-size");
+      let fbSelectedType = "Báo lỗi";
+      let fbSelectedFile = null;
+      let fbLastSentAt = 0;
+
+      const MODULE_LOC_MAP = {
+        "module-graph": "Đồ thị 2D & Bảng biến thiên",
+        "module-solver": "Máy tính fx-580VN X",
+        "module-revolve": "Tích phân 3D (Xoay quanh Ox/Oy)",
+        "module-space3d": "Hình học không gian Oxyz 3D",
+        "module-geom2d": "Hình học phẳng 2D (Định lý)"
+      };
+
+      function clearSelectedImage() {
+        fbSelectedFile = null;
+        if (fbImgInput) fbImgInput.value = "";
+        fbPreviewWrap?.classList.add("hidden");
+        if (fbImgLabel) fbImgLabel.textContent = "Chọn ảnh từ máy hoặc chụp màn hình...";
+      }
+
+      async function prepareImageFile(file) {
+        if (!file || !file.type.startsWith("image/")) return null;
+        // Auto-compress large phone screenshots (> 2MB) so FormSubmit 5MB limit is always respected
+        if (file.size <= 2 * 1024 * 1024) return file;
+        try {
+          const bmp = await createImageBitmap(file);
+          const maxDim = 1600;
+          const scale = Math.min(1, maxDim / Math.max(bmp.width, bmp.height));
+          const c = document.createElement("canvas");
+          c.width = Math.round(bmp.width * scale);
+          c.height = Math.round(bmp.height * scale);
+          c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+          const blob = await new Promise(res => c.toBlob(res, "image/jpeg", 0.82));
+          if (blob && blob.size < file.size) {
+            return new File([blob], (file.name || "screenshot").replace(/\.[^.]+$/, "") + ".jpg", { type: "image/jpeg" });
+          }
+        } catch (_) {}
+        return file;
+      }
+
+      async function setFeedbackImage(file) {
+        if (!file || !file.type.startsWith("image/")) return;
+        const prepared = await prepareImageFile(file);
+        if (!prepared) return;
+        fbSelectedFile = prepared;
+        const reader = new FileReader();
+        reader.onload = () => {
+          if (fbPreviewImg) fbPreviewImg.src = reader.result;
+          if (fbImgName) fbImgName.textContent = prepared.name || "anh_bao_loi.png";
+          if (fbImgSize) fbImgSize.textContent = `${(prepared.size / 1024).toFixed(0)} KB · Sẵn sàng gửi kèm email`;
+          if (fbImgLabel) fbImgLabel.textContent = "Đổi ảnh khác...";
+          fbPreviewWrap?.classList.remove("hidden");
+        };
+        reader.readAsDataURL(prepared);
+      }
+
+      const openFb = () => {
+        fbStatus.classList.add("hidden");
+        const activeModId = document.querySelector(".module-view:not(.hidden)")?.id || "";
+        if (fbLocation && MODULE_LOC_MAP[activeModId]) fbLocation.value = MODULE_LOC_MAP[activeModId];
+        fbModal.classList.remove("hidden");
+      };
+      const closeFb = () => fbModal.classList.add("hidden");
+
+      document.getElementById("btn-open-feedback")?.addEventListener("click", openFb);
+      document.getElementById("btn-close-feedback")?.addEventListener("click", closeFb);
+      document.getElementById("btn-cancel-feedback")?.addEventListener("click", closeFb);
+      document.getElementById("btn-remove-fb-image")?.addEventListener("click", clearSelectedImage);
+      fbModal?.addEventListener("click", e => { if (e.target === fbModal) closeFb(); });
+      fbImgInput?.addEventListener("change", () => {
+        if (fbImgInput.files && fbImgInput.files[0]) setFeedbackImage(fbImgInput.files[0]);
+      });
+      // Support Ctrl+V pasting a screenshot directly while the modal is open
+      window.addEventListener("paste", e => {
+        if (!fbModal || fbModal.classList.contains("hidden")) return;
+        const items = e.clipboardData?.items || [];
+        for (const it of items) {
+          if (it.type && it.type.startsWith("image/")) {
+            const f = it.getAsFile();
+            if (f) { setFeedbackImage(f); break; }
+          }
+        }
+      });
+
+      document.querySelectorAll(".fb-type-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          fbSelectedType = btn.getAttribute("data-fbtype") || "Góp ý khác";
+          document.querySelectorAll(".fb-type-btn").forEach(b => {
+            const act = b === btn;
+            b.className = act
+              ? "fb-type-btn py-1.5 px-2 rounded-xl font-bold bg-blue-600 text-white border border-blue-600 cursor-pointer"
+              : "fb-type-btn py-1.5 px-2 rounded-xl font-semibold bg-slate-50 text-slate-700 border border-slate-200 hover:bg-slate-100 cursor-pointer";
+          });
+        });
+      });
+
+      function collectAppContext() {
+        const activeMod = document.querySelector(".module-view:not(.hidden)")?.id || "unknown";
+        const modeSel = document.getElementById("solver-mode-select")?.value || "";
+        const calcVal = document.getElementById("calc-expr")?.value || "";
+        const limVal = document.getElementById("lim-expr")?.value || "";
+        const derivVal = document.getElementById("deriv-expr")?.value || "";
+        const intVal = document.getElementById("int-expr")?.value || "";
+        const activeExpr = modeSel === "limit" ? limVal : (modeSel === "derivative" ? derivVal : (modeSel === "integral" ? intVal : calcVal));
+        return `Tab: ${activeMod} | Mode: ${modeSel} | Biểu thức: ${activeExpr || "(trống)"} | Màn hình: ${window.innerWidth}x${window.innerHeight}`;
+      }
+
+      fbForm?.addEventListener("submit", async e => {
+        e.preventDefault();
+        const msg = (document.getElementById("fb-message").value || "").trim();
+        const sender = (document.getElementById("fb-sender").value || "").trim() || "Người dùng ẩn danh";
+        const loc = fbLocation ? fbLocation.value : "Không rõ";
+        const attachCtx = document.getElementById("fb-attach-ctx")?.checked;
+        if (!msg) return;
+        const now = Date.now();
+        if (now - fbLastSentAt < 5000) {
+          fbStatus.className = "rounded-xl p-2.5 text-xs font-medium bg-amber-50 text-amber-800 border border-amber-200";
+          fbStatus.textContent = "Bạn vừa gửi góp ý xong, đợi vài giây rồi gửi tiếp nhé.";
+          fbStatus.classList.remove("hidden");
+          return;
+        }
+        const ctxStr = attachCtx ? collectAppContext() : "Không đính kèm";
+        const subj = `[MathLab 3D · ${fbSelectedType} · ${loc}] Từ ${sender}`;
+
+        fbSubmit.disabled = true;
+        fbSubmit.innerHTML = "<span>⏳ Đang gửi...</span>";
+        fbStatus.classList.add("hidden");
+
+        try {
+          const fd = new FormData();
+          fd.append("_subject", subj);
+          fd.append("_template", "table");
+          fd.append("_captcha", "false");
+          fd.append("Loại góp ý", fbSelectedType);
+          fd.append("Vị trí gặp lỗi", loc);
+          fd.append("Người gửi", sender);
+          fd.append("Nội dung", msg);
+          fd.append("Ngữ cảnh ứng dụng", ctxStr);
+          fd.append("Thời gian", new Date().toLocaleString("vi-VN"));
+          if (fbSelectedFile) {
+            fd.append("attachment", fbSelectedFile, fbSelectedFile.name || "screenshot.png");
+          }
+
+          const res = await fetch(`https://formsubmit.co/ajax/${encodeURIComponent(FB_TARGET_EMAIL)}`, {
+            method: "POST",
+            headers: { "Accept": "application/json" },
+            body: fd
+          });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const data = await res.json();
+          if (data && (data.success === "true" || data.success === true)) {
+            fbLastSentAt = Date.now();
+            fbStatus.className = "rounded-xl p-2.5 text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200";
+            fbStatus.innerHTML = fbSelectedFile
+              ? "✅ Đã gửi góp ý kèm ảnh chụp lỗi thẳng tới Gmail tác giả! Cảm ơn bạn nhiều nha."
+              : "✅ Đã gửi góp ý thẳng tới Gmail tác giả! Cảm ơn bạn đã giúp MathLab 3D tốt hơn.";
+            fbStatus.classList.remove("hidden");
+            document.getElementById("fb-message").value = "";
+            clearSelectedImage();
+          } else {
+            throw new Error(data?.message || "FormSubmit chưa kích hoạt hoặc bị chặn");
+          }
+        } catch (err) {
+          const mailBody = `Loại: ${fbSelectedType}\nVị trí: ${loc}\nNgười gửi: ${sender}\n\nNội dung:\n${msg}\n\n---\n${ctxStr}`;
+          const mailtoUrl = `mailto:${FB_TARGET_EMAIL}?subject=${encodeURIComponent(subj)}&body=${encodeURIComponent(mailBody)}`;
+          fbStatus.className = "rounded-xl p-2.5 text-xs bg-amber-50 text-amber-900 border border-amber-200 space-y-1.5";
+          fbStatus.innerHTML = `<div>Không thể gửi trực tiếp (có thể do đang offline hoặc trình duyệt chặn kết nối). Bấm nút dưới để gửi nhanh qua Gmail${fbSelectedFile ? " (nhớ đính kèm thêm ảnh lỗi trong Gmail nhé)" : ""}:</div><a href="${mailtoUrl}" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-blue-600 text-white font-bold">📧 Mở Gmail gửi ngay</a>`;
+          fbStatus.classList.remove("hidden");
+        } finally {
+          fbSubmit.disabled = false;
+          fbSubmit.innerHTML = "<span>📩 Gửi góp ý</span>";
+        }
+      });
+    })();
     document.getElementById("btn-close-tips").addEventListener("click", () => tipsModal.classList.add("hidden"));
     tipsModal.addEventListener("click", e => { if (e.target===tipsModal) tipsModal.classList.add("hidden"); });
     document.querySelectorAll(".ftab-btn").forEach(btn => btn.addEventListener("click", () => {
@@ -3346,21 +3610,30 @@
       });
     }
 
-    document.getElementById("btn-toggle-steps").addEventListener("click", () => { const h = solverSteps.classList.toggle("hidden"); toggleStepsLabel.textContent = h ? "Xem lời giải từng bước" : "Ẩn lời giải từng bước"; });
+    let _lastStepCount = 0;
+    document.getElementById("btn-toggle-steps").addEventListener("click", () => {
+      const h = solverSteps.classList.toggle("hidden");
+      toggleStepsLabel.textContent = h
+        ? (_lastStepCount > 0 ? `Xem lời giải chi tiết (${_lastStepCount} bước · Chuẩn SGK)` : "Xem lời giải chi tiết (Chuẩn SGK)")
+        : "Ẩn lời giải chi tiết";
+    });
     function showSolverOutput(modeLabel, lcdHtml, lcdResHtml, title, answerHtml, steps) {
       lcdModeLabel.textContent = modeLabel;
       if (["calc","derivative","integral","limit","sigma"].includes(activeSolverMode)) renderInteractiveLCD();
       else lcdExpr.innerHTML = lcdHtml;
       lcdResult.innerHTML = lcdResHtml;
-      solverTitle.textContent = title; solverFinalAnswer.innerHTML = answerHtml;
-      solverSteps.innerHTML = steps.map((s,i)=>`<div class="step-card rounded-xl p-3 border border-slate-200 bg-white/95"><div class="text-xs font-bold text-blue-700 mb-0.5">Bước ${i+1}: ${s.head}</div><div class="text-slate-700 text-xs sm:text-sm leading-relaxed">${s.body}</div></div>`).join("");
-      if (steps && steps.length > 0) {
-        solverSteps.classList.remove("hidden");
-        toggleStepsLabel.textContent = "Ẩn lời giải từng bước";
-      } else {
-        solverSteps.classList.add("hidden");
-        toggleStepsLabel.textContent = "Xem lời giải từng bước";
-      }
+      // Auto-fit font size slightly when LCD answer is a long symbolic expression (e.g. antiderivative)
+      const plainLen = (lcdResult.textContent || "").trim().length;
+      lcdResult.style.fontSize = plainLen > 24 ? "14px" : (plainLen > 16 ? "16px" : "");
+      solverTitle.textContent = title;
+      solverFinalAnswer.innerHTML = answerHtml;
+      _lastStepCount = (steps && steps.length) ? steps.length : 0;
+      solverSteps.innerHTML = (steps || []).map((s,i)=>`<div class="step-card rounded-xl p-3 border border-slate-200 bg-white/95"><div class="text-xs font-bold text-blue-700 mb-1">Bước ${i+1}: ${s.head}</div><div class="text-slate-700 text-xs sm:text-sm leading-relaxed space-y-1">${s.body}</div></div>`).join("");
+      // Keep detailed steps collapsed by default so user gets instant result on LCD and taps below only when wanting the textbook solution
+      solverSteps.classList.add("hidden");
+      toggleStepsLabel.textContent = _lastStepCount > 0
+        ? `Xem lời giải chi tiết (${_lastStepCount} bước · Chuẩn SGK)`
+        : "Xem lời giải chi tiết (Chuẩn SGK)";
     }
     function getModeSlots(mode) {
       if (mode === "calc") return ["calc-expr"];
@@ -4189,7 +4462,7 @@
         if (reals.length) lastAnsValue = reals[0].re;
         const rootListHtml = roots.map((r, i) => Math.abs(r.im) < 1e-5 ? `x<sub>${i+1}</sub> = <strong>${fmtNum(r.re)}</strong>` : `x<sub>${i+1}</sub> = <strong>${fmtNum(r.re)} ${r.im>=0?"+":"−"} ${fmtNum(Math.abs(r.im))}i</strong>`).join(" &nbsp; ; &nbsp; ");
         const factorStr = reals.map(r => Math.abs(r.re) < 1e-7 ? "x" : `(x ${r.re > 0 ? "−" : "+"} ${fmtNum(Math.abs(r.re))})`).join("");
-        showSolverOutput(`COMP · PT BẬC ${deg}`, eqHtml, reals.length ? `x₁=${fmtNum(reals[0].re)}` : "Nghiệm phức", `Giải phương trình bậc ${deg}`,
+        showSolverOutput(`COMP · PT BẬC ${deg}`, eqHtml, reals.length ? reals.map((r,i)=>`x${i+1}=${fmtNum(r.re)}`).join("; ") : "Nghiệm phức", `Giải phương trình bậc ${deg}`,
           `<div class="math-display text-lg font-extrabold text-blue-700">${rootListHtml}</div>`,
           [
             { head: `Đưa phương trình về dạng đa thức bậc ${deg}`, body: `<div class="math-display">${eqHtml} ⇔ <strong>${stdHtml}</strong></div>` },
@@ -4273,10 +4546,12 @@
       return true;
     }
 
-    function _subCasioVars(expr, varMap = casioVars) {
+    function _subCasioVars(expr, varMap = casioVars, skipVars = []) {
       let s = String(expr || "");
+      const skip = new Set(skipVars);
       const keys = ["A","B","C","D","E","F","M","y","x"];
       for (const v of keys) {
+        if (skip.has(v)) continue;
         const val = Number.isFinite(varMap[v]) ? varMap[v] : 0;
         const rep = `(${val})`;
         s = s.replace(new RegExp(`(?<![a-zA-Z0-9_])${v}(?![a-zA-Z0-9_(])`, "g"), rep);
@@ -4313,63 +4588,127 @@
       lastAnsValue = val;
       const valHtml = _fmtCalcDisplayVal(val);
       const usedVars = _detectCalcVars(raw);
+      const isPol = /\bpol\s*\(/i.test(raw), isRec = /\brec\s*\(/i.test(raw);
+      const extraLcd = isPol ? `r = ${valHtml}, θ = ${fmtNum(casioVars.y)}` : (isRec ? `x = ${valHtml}, y = ${fmtNum(casioVars.y)}` : `= ${valHtml}`);
       const subStep = usedVars.length
         ? [{ head: "Thay giá trị biến nhớ", body: `<div class="math-display">${usedVars.map(v => `${v} = <strong>${fmtNum(varMap[v] ?? 0)}</strong>`).join(" &nbsp;·&nbsp; ")}</div>` }]
         : [];
-      showSolverOutput(label, "", `= ${valHtml}`, label === "CALC" ? "Tính giá trị biểu thức (CALC)" : "Kết quả biểu thức (COMP)", `<div class="math-display text-2xl font-extrabold text-blue-700">= ${valHtml}</div>`, [
+      showSolverOutput(label, "", extraLcd, label === "CALC" ? "Tính giá trị biểu thức (CALC)" : "Kết quả biểu thức (COMP)", `<div class="math-display text-2xl font-extrabold text-blue-700">${extraLcd}</div>`, [
         { head: "Biểu thức cần tính", body: `<span class="math-display">${renderMathHTML(raw)}</span> (Đơn vị góc: <strong>${angleUnit}</strong>)` },
         ...subStep,
-        { head: "Giá trị chính xác (S⇔D đổi dạng)", body: `<span class="math-display font-bold text-blue-700">= ${valHtml}</span> <span class="text-xs text-slate-500 ml-1">(≈ ${fmtDec7(val)})</span>` }
+        { head: "Giá trị chính xác (S⇔D đổi dạng)", body: `<span class="math-display font-bold text-blue-700">${extraLcd}</span> <span class="text-xs text-slate-500 ml-1">(≈ ${fmtDec7(val)})</span>` }
       ]);
       return val;
     }
+    function _solveNumericalRootForX(fn, xGuess = 0) {
+      const ev = x => { try { const v = fn(x); return Number.isFinite(v) ? v : NaN; } catch (_) { return NaN; } };
+
+      function dampedNewton(x0) {
+        let x = x0;
+        let fx = ev(x);
+        if (!Number.isFinite(fx)) return null;
+        for (let iter = 0; iter < 80; iter++) {
+          if (Math.abs(fx) < 1e-11) return x;
+          const h = Math.max(1e-7, Math.abs(x) * 1e-6);
+          const fPlus = ev(x + h), fMinus = ev(x - h);
+          let dfx = NaN;
+          if (Number.isFinite(fPlus) && Number.isFinite(fMinus)) dfx = (fPlus - fMinus) / (2 * h);
+          else if (Number.isFinite(fPlus)) dfx = (fPlus - fx) / h;
+          else if (Number.isFinite(fMinus)) dfx = (fx - fMinus) / h;
+          if (!Number.isFinite(dfx) || Math.abs(dfx) < 1e-13) return null;
+          let step = fx / dfx;
+          if (!Number.isFinite(step)) return null;
+          // Damping / backtracking so we never jump out of domain (e.g. x < 0 for sqrt(x) or ln(x))
+          let alpha = 1, nx = x - step, nfx = ev(nx);
+          while ((!Number.isFinite(nfx) || Math.abs(nfx) > Math.abs(fx) * 10 + 1e3) && alpha > 1e-4) {
+            alpha *= 0.5;
+            nx = x - alpha * step;
+            nfx = ev(nx);
+          }
+          if (!Number.isFinite(nfx)) return null;
+          const moved = Math.abs(nx - x);
+          x = nx; fx = nfx;
+          if (Math.abs(x) > 1e12) return null;
+          if (moved < 1e-12 && Math.abs(fx) < 1e-8) return x;
+        }
+        return Math.abs(fx) < 1e-6 ? x : null;
+      }
+
+      function bisect(a, b, fa, fb) {
+        let lo = a, hi = b, flo = fa;
+        for (let it = 0; it < 70; it++) {
+          const mid = 0.5 * (lo + hi);
+          const fm = ev(mid);
+          if (!Number.isFinite(fm)) return null;
+          if (Math.abs(fm) < 1e-12 || Math.abs(hi - lo) < 1e-13) return mid;
+          if ((flo > 0 && fm > 0) || (flo < 0 && fm < 0)) { lo = mid; flo = fm; } else { hi = mid; }
+        }
+        const m = 0.5 * (lo + hi);
+        return Math.abs(ev(m)) < 1e-6 ? m : null;
+      }
+
+      // 1. Try damped Newton directly from user's guess x0 and nearby points
+      const candidates = [];
+      const addCand = r => {
+        if (r === null || !Number.isFinite(r)) return;
+        const rr = Math.abs(r) < 1e-11 ? 0 : r;
+        if (Math.abs(ev(rr)) < 1e-6 && candidates.every(c => Math.abs(c - rr) > 1e-4)) candidates.push(rr);
+      };
+      const seeds = [xGuess, xGuess + 0.5, xGuess - 0.5, xGuess + 2, xGuess - 2, 0, 1e-4, 0.5, 1, 2, 4, 9, 16, 50, -0.5, -1, -2, -5, -10, -50];
+      for (const s of seeds) {
+        addCand(dampedNewton(s));
+        if (candidates.length && s === xGuess) break;
+      }
+
+      // 2. If still no root, scan multi-scale brackets for sign changes and bisect!
+      if (!candidates.length) {
+        const grid = [];
+        for (let t = -200; t <= 200; t += 0.5) grid.push(t);
+        for (const extra of [1e-6, 1e-4, 1e-2, 0.1, 0.25, 300, 500, 1000, -300, -500, -1000]) grid.push(extra);
+        grid.sort((a, b) => a - b);
+        for (let i = 0; i < grid.length - 1; i++) {
+          const a = grid[i], b = grid[i + 1];
+          const fa = ev(a), fb = ev(b);
+          if (!Number.isFinite(fa) || !Number.isFinite(fb)) continue;
+          if (Math.abs(fa) < 1e-9) { addCand(a); continue; }
+          if (fa * fb < 0 && Math.abs(fa) < 1e6 && Math.abs(fb) < 1e6) {
+            const br = bisect(a, b, fa, fb);
+            if (br !== null) addCand(dampedNewton(br) ?? br);
+          }
+        }
+      }
+      if (!candidates.length) return null;
+      candidates.sort((a, b) => Math.abs(a - xGuess) - Math.abs(b - xGuess));
+      return candidates[0];
+    }
+
     function runCasioSolveForX(raw, xGuess = 0) {
       let expr = raw;
       if (raw.includes("=")) {
         const parts = raw.split("=");
         expr = `(${parts[0]}) - (${parts.slice(1).join("=")})`;
       }
-      const subOther = _subCasioVars(expr, { ...casioVars, x: NaN }).replace(/\(NaN\)/g, "x");
+      // Keep `x` symbolic while substituting stored memory variables A..F, y, M!
+      const subOther = _subCasioVars(expr, casioVars, ["x"]);
       const fn = compileExpression(subOther);
       if (!fn) {
         showSolverOutput("SOLVE", "", "Syntax ERROR", "Giải phương trình (SOLVE)", `<span class="text-rose-600">Phương trình chưa hợp lệ.</span>`, []);
         return;
       }
-      function newtonFrom(x0) {
-        let x = x0;
-        for (let iter = 0; iter < 80; iter++) {
-          const fx = fn(x);
-          if (!Number.isFinite(fx)) return null;
-          if (Math.abs(fx) < 1e-11) return x;
-          const h = Math.max(1e-7, Math.abs(x) * 1e-6);
-          const dfx = (fn(x + h) - fn(x - h)) / (2 * h);
-          if (!Number.isFinite(dfx) || Math.abs(dfx) < 1e-13) return null;
-          const step = fx / dfx;
-          x -= step;
-          if (!Number.isFinite(x) || Math.abs(x) > 1e12) return null;
-          if (Math.abs(step) < 1e-12 && Math.abs(fn(x)) < 1e-8) return x;
-        }
-        return Math.abs(fn(x)) < 1e-6 ? x : null;
-      }
-      let root = newtonFrom(xGuess);
-      if (root === null) {
-        for (const s of [0, 1, -1, 2, -2, 0.5, -0.5, 5, -5, 10, -10]) {
-          root = newtonFrom(s);
-          if (root !== null) break;
-        }
-      }
+      const root = _solveNumericalRootForX(fn, xGuess);
       if (root === null) {
         showSolverOutput("SOLVE", "", "Can't Solve", "Giải phương trình (SOLVE)", `<span class="text-rose-600">Không tìm thấy nghiệm thực gần x₀ = ${fmtNum(xGuess)}. Hãy thử giá trị khởi đầu khác.</span>`, []);
         return;
       }
-      if (Math.abs(root) < 1e-11) root = 0;
       casioVars.x = root;
       lastAnsValue = root;
       const lr = fn(root);
       const rootHtml = fmtNum(root);
-      showSolverOutput("SOLVE", "", `x = ${rootHtml}`, "Giải phương trình SHIFT + CALC (SOLVE)", `<div class="space-y-1"><div class="math-display text-2xl font-extrabold text-blue-700">x = ${rootHtml}</div><div class="text-xs font-mono-math text-slate-500">L − R = ${Math.abs(lr) < 1e-9 ? "0" : lr.toExponential(2)} · Đã lưu vào biến x</div></div>`, [
+      const lrStr = Math.abs(lr) < 1e-9 ? "0" : Math.abs(lr).toExponential(2);
+      showSolverOutput("SOLVE", "", `x = ${rootHtml}`, "Giải phương trình SHIFT + CALC (SOLVE)", `<div class="space-y-1"><div class="math-display text-2xl font-extrabold text-blue-700">x = ${rootHtml}</div><div class="text-xs font-mono-math text-slate-500">L − R = ${lrStr} · Đã lưu vào biến x</div></div>`, [
         { head: "Phương trình cần giải", body: `<div class="math-display">${renderMathHTML(raw.includes("=") ? raw : raw + " = 0")}</div>` },
-        { head: "Tìm nghiệm bằng phương pháp lặp Newton–Raphson", body: `Khởi tạo từ x₀ = <strong>${fmtNum(xGuess)}</strong>, hội tụ về nghiệm <strong>x = ${rootHtml}</strong> (sai số |L − R| = ${Math.abs(lr) < 1e-9 ? "0" : Math.abs(lr).toExponential(2)}).` }
+        { head: "Tìm nghiệm bằng thuật toán Newton–Raphson có kiểm soát miền xác định", body: `Khởi tạo từ giá trị dự đoán x₀ = <strong>${fmtNum(xGuess)}</strong>, tìm được nghiệm thực <strong>x = ${rootHtml}</strong> (kiểm tra sai số |VT − VP| = ${lrStr}).` },
+        { head: "Kết luận", body: `Vậy nghiệm của phương trình là <span class="math-display font-bold text-blue-700">x = ${rootHtml}</span> (giá trị đã được tự động lưu vào biến <strong>x</strong>).` }
       ]);
     }
     function solveCalc() {
@@ -4937,18 +5276,20 @@
     function solveIntegral() {
       const raw=document.getElementById("int-expr").value, det=symbolicAntiderivativeDetailed(raw) || _advancedAntiderivativeDetailed(raw), anti=det?det.expr:null;
       if (intKind==="indef") {
-        const ansHtml = det ? `<div class="math-display text-xl font-extrabold text-blue-700">F(x) = ${det.html}</div>` : `<div class="text-xs text-amber-800">Hàm chưa có nguyên hàm sơ cấp đơn giản — chuyển sang <strong>∫ₐᵇ Tích phân xác định</strong> hoặc <strong>🌀 Xoay 3D</strong>!</div>`;
+        const ansHtml = det ? `<div class="math-display text-xl font-extrabold text-blue-700">∫ (${renderMathHTML(raw)}) dx = ${det.html}</div>` : `<div class="text-xs text-amber-800">Hàm chưa có nguyên hàm sơ cấp đơn giản — chuyển sang <strong>∫ₐᵇ Tích phân xác định</strong> hoặc <strong>🌀 Xoay 3D</strong>!</div>`;
+        const lcdIndef = det ? `= ${det.html}` : "Chưa có nguyên hàm sơ cấp";
         const steps = det ? (det.customSteps && det.customSteps.length ? [
+          { head:"Xác định yêu cầu bài toán (SGK Toán 12 KNTT — Chương IV)", body:`Tìm họ nguyên hàm của hàm số <span class="math-display">f(x) = ${renderMathHTML(raw)}</span> trên tập xác định tương ứng.` },
           ...det.customSteps,
-          { head:"Kết luận họ nguyên hàm (+C)", body:`Vậy họ nguyên hàm cần tìm là: ${ansHtml}` }
+          { head:"Kết luận họ nguyên hàm theo chuẩn tự luận", body:`Với mọi hằng số <span class="math-display">C ∈ ℝ</span>, ta có:<br/>${ansHtml}` }
         ] : [
-          { head:"Tách nguyên hàm của tổng/hiệu thành từng hạng tử", body:`<div class="math-display">∫ (${renderMathHTML(raw)}) dx = ${det.parts.map((pt,i)=>`${i>0&&!pt.startsWith("-")?" + ":""}∫ ${renderMathHTML(pt)} dx`).join(" ")}</div>` },
-          { head:"Tính nguyên hàm chi tiết từng hạng tử theo bảng nguyên hàm", body:`<div class="space-y-1">${det.termSteps.join("")}</div>` },
-          { head:"Gộp kết quả & cộng hằng số tích phân C", body:`Vậy họ nguyên hàm cần tìm là: ${ansHtml}` }
+          { head:"Áp dụng tính chất tuyến tính của nguyên hàm (SGK Toán 12 KNTT)", body:`Sử dụng tính chất <span class="math-display">∫ [f(x) ± g(x)] dx = ∫ f(x) dx ± ∫ g(x) dx</span>:<div class="math-display mt-1">∫ (${renderMathHTML(raw)}) dx = ${det.parts.map((pt,i)=>`${i>0&&!pt.startsWith("-")?" + ":""}∫ ${renderMathHTML(pt)} dx`).join(" ")}</div>` },
+          { head:"Áp dụng bảng nguyên hàm các hàm số sơ cấp cơ bản", body:`<div class="space-y-1">${det.termSteps.join("")}</div>` },
+          { head:"Gộp kết quả và cộng hằng số tích phân C (C ∈ ℝ)", body:`Vậy họ nguyên hàm cần tìm là:<br/>${ansHtml}` }
         ]) : [
-          { head:"Nhận xét hàm dưới dấu tích phân", body:`Biểu thức <span class="math-display">${renderMathHTML(raw)}</span> không thuộc dạng nguyên hàm sơ cấp cơ bản. Bạn có thể chuyển sang <strong>∫ₐᵇ Tích phân xác định</strong> để tính giá trị chính xác theo cận.` }
+          { head:"Nhận xét hàm dưới dấu tích phân", body:`Biểu thức <span class="math-display">${renderMathHTML(raw)}</span> không thuộc dạng nguyên hàm sơ cấp cơ bản trong SGK. Bạn có thể chuyển sang <strong>∫ₐᵇ Tích phân xác định</strong> để tính giá trị chính xác theo cận.` }
         ];
-        showSolverOutput("∫ NGUYÊN HÀM (+C)", "", anti?"F(x) + C":"Dùng cận", "Nguyên hàm không xác định", ansHtml, steps);
+        showSolverOutput("∫ NGUYÊN HÀM (+C)", "", lcdIndef, "Nguyên hàm không xác định (SGK Toán 12)", ansHtml, steps);
       } else {
         const aRaw = (document.getElementById("int-a").value || "0").trim().toLowerCase();
         const bRaw = (document.getElementById("int-b").value || "1").trim().toLowerCase();
@@ -5011,7 +5352,7 @@
         }
         const val = integrateGL(fn, a, b, 50); lastAnsValue = val; const aHtml = fmtNum(val);
         const steps = [
-          { head:"Xác định hàm dưới dấu tích phân & hai cận", body:`<div class="math-display">I = ∫<sub>${fmtNum(a)}</sub><sup>${fmtNum(b)}</sup> (${renderMathHTML(raw)}) dx &nbsp; (cận dưới a = <strong>${fmtNum(a)}</strong>, cận trên b = <strong>${fmtNum(b)}</strong>)</div>` }
+          { head:"Xác định hàm dưới dấu tích phân & điều kiện liên tục (SGK Toán 12 KNTT)", body:`Xét tích phân xác định trên đoạn <span class="math-display">[${fmtNum(Math.min(a,b))}; ${fmtNum(Math.max(a,b))}]</span>:<div class="math-display mt-1">I = ∫<sub>${fmtNum(a)}</sub><sup>${fmtNum(b)}</sup> (${renderMathHTML(raw)}) dx &nbsp; (cận dưới a = <strong>${fmtNum(a)}</strong>, cận trên b = <strong>${fmtNum(b)}</strong>)</div>` }
         ];
         if (det) {
           const antiNoC = anti.replace(/\s*\+\s*C$/i, "");
@@ -5025,7 +5366,8 @@
           if (fAnti) {
             const fb = fAnti(b), fa = fAnti(a);
             if (Number.isFinite(fb) && Number.isFinite(fa)) {
-              steps.push({ head:"Thế cận trên b và cận dưới a theo công thức Newton–Leibniz", body:`<div class="math-display">• F(${fmtNum(b)}) = <strong>${fmtNum(fb)}</strong> &nbsp; ; &nbsp; F(${fmtNum(a)}) = <strong>${fmtNum(fa)}</strong></div><div class="math-display">⇒ I = F(${fmtNum(b)}) − F(${fmtNum(a)}) = ${fmtNum(fb)} − (${fmtNum(fa)}) = <strong class="text-blue-700">${aHtml}</strong> (≈ ${fmtDec7(val)})</div>` });
+              steps.push({ head:"Áp dụng công thức Newton–Leibniz (SGK Toán 12 KNTT)", body:`Theo định lý Newton–Leibniz, <span class="math-display">∫<sub>a</sub><sup>b</sup> f(x) dx = F(x)|<sub>a</sub><sup>b</sup> = F(b) − F(a)</span>:<div class="math-display mt-1">• F(${fmtNum(b)}) = <strong>${fmtNum(fb)}</strong> &nbsp; ; &nbsp; F(${fmtNum(a)}) = <strong>${fmtNum(fa)}</strong></div><div class="math-display mt-1">⇒ I = F(${fmtNum(b)}) − F(${fmtNum(a)}) = ${fmtNum(fb)} − (${fmtNum(fa)}) = <strong class="text-blue-700">${aHtml}</strong></div>` });
+              steps.push({ head:"Kết luận theo chuẩn tự luận", body:`Vậy <span class="math-display font-bold text-blue-700">I = ∫<sub>${fmtNum(a)}</sub><sup>${fmtNum(b)}</sup> (${renderMathHTML(raw)}) dx = ${aHtml}</span> <span class="text-xs text-slate-500">(≈ ${fmtDec7(val)})</span>.` });
             } else {
               steps.push({ head:"Áp dụng công thức Newton–Leibniz", body:`<div class="math-display">I = F(${fmtNum(b)}) − F(${fmtNum(a)}) = <strong class="text-blue-700">${aHtml}</strong> (≈ ${fmtDec7(val)})</div>` });
             }
@@ -5283,11 +5625,13 @@
         );
       } else if (op === "trans") {
         const T = Array.from({ length: matSize }, (_, r) => Array.from({ length: matSize }, (_, c) => A[c][r]));
-        showSolverOutput(`MAT ${matSize}×${matSize}`, `Mat${lKey}ᵀ`, "Hoàn tất", `Chuyển vị Mat${lKey}ᵀ (${matSize}×${matSize})`, `<div class="overflow-x-auto text-blue-700 font-bold">Mat${lKey}ᵀ = ${renderMatrixHTML(T)}</div>`, [{ head:"Đổi hàng thành cột", body:`${renderMatrixHTML(A)} ⇒ ${renderMatrixHTML(T)}` }]);
+        const lcdT = "[" + T.map(r => r.map(v => fmtNum(v)).join(", ")).join(" ; ") + "]";
+        showSolverOutput(`MAT ${matSize}×${matSize}`, `Mat${lKey}ᵀ`, lcdT, `Chuyển vị Mat${lKey}ᵀ (${matSize}×${matSize})`, `<div class="overflow-x-auto text-blue-700 font-bold">Mat${lKey}ᵀ = ${renderMatrixHTML(T)}</div>`, [{ head:"Áp dụng định nghĩa ma trận chuyển vị (đổi dòng thành cột)", body:`${renderMatrixHTML(A)} ⇒ ${renderMatrixHTML(T)}` }]);
       } else {
         const R = op === "mul" ? Array.from({ length: matSize }, (_, r) => Array.from({ length: matSize }, (_, c) => { let s=0; for(let k=0;k<matSize;k++) s+=A[r][k]*B[k][c]; return s; })) : A.map((row, r) => row.map((v, c) => v + (op === "add" ? 1 : -1) * B[r][c]));
         const sym = op === "mul" ? "×" : (op === "add" ? "+" : "−");
-        showSolverOutput(`MAT ${matSize}×${matSize}`, `Mat${lKey} ${sym} Mat${rKey}`, "Hoàn tất", `Kết quả Mat${lKey} ${sym} Mat${rKey} (${matSize}×${matSize})`, `<div class="overflow-x-auto text-blue-700 font-bold">${renderMatrixHTML(R)}</div>`, [
+        const lcdR = "[" + R.map(r => r.map(v => fmtNum(v)).join(", ")).join(" ; ") + "]";
+        showSolverOutput(`MAT ${matSize}×${matSize}`, `Mat${lKey} ${sym} Mat${rKey}`, lcdR, `Kết quả Mat${lKey} ${sym} Mat${rKey} (${matSize}×${matSize})`, `<div class="overflow-x-auto text-blue-700 font-bold">${renderMatrixHTML(R)}</div>`, [
           { head:`Hai ma trận cấp ${matSize}×${matSize}`, body:`<div class="overflow-x-auto">${renderMatrixHTML(A)} ${sym} ${renderMatrixHTML(B)}</div>` },
           { head:`Kết quả phép ${sym}`, body:`<div class="overflow-x-auto">${renderMatrixHTML(R)}</div>` }
         ]);
@@ -5984,6 +6328,9 @@
         else if (k === "*") sTok = "nPr(";
         else if (k === "/") sTok = "nCr(";
         else if (k === "*10^(") sTok = "pi";
+        else if (k === "+") sTok = "Pol(";
+        else if (k === "-") sTok = "Rec(";
+        else if (k === "0") sTok = "Rnd(";
         else if (k === ".") sTok = String(Number(Math.random().toFixed(4)));
         else if (k === "NEG") sTok = "-";
         vpamInsertToken(t, sTok);
